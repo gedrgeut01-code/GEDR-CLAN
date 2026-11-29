@@ -1606,6 +1606,23 @@
     .drawer-account-email { direction:ltr; text-align:right; color:#b4b6c4; font-size:.78rem; overflow-wrap:anywhere; margin-top:4px; }
     .drawer-actions { display:flex; flex-direction:column; gap:9px; }
     .drawer-actions > button { width:100%; text-align:right; }
+    .drawer-profile-details { display:flex; flex-direction:column; gap:8px; margin:0 0 12px; }
+    .drawer-detail-card { padding:10px 11px; border:1px solid rgba(229,184,59,.35); border-radius:12px; background:rgba(255,255,255,.035); display:flex; flex-direction:column; gap:7px; }
+    .drawer-detail-label { color:var(--gold); font-size:.72rem; font-weight:900; }
+    .drawer-badges { display:flex; flex-wrap:wrap; gap:5px; }
+    .drawer-stats-row { display:flex; flex-wrap:wrap; gap:7px; }
+    .drawer-copy-actions { gap:8px; }
+    .drawer-copy-actions button { width:100%; }
+    #google_translate_element { display:none !important; }
+    .goog-te-banner-frame, .skiptranslate iframe { display:none !important; }
+    body { top:0 !important; }
+    html.translated-en { direction:ltr; }
+    html.translated-en body { direction:ltr; }
+    html.translated-en .account-drawer { left:auto; right:0; transform:translateX(105%); border-right:0; border-left:1px solid var(--gold-border); }
+    html.translated-en .account-drawer-backdrop.open .account-drawer { transform:translateX(0); }
+    html.translated-en .account-menu-trigger { left:auto; right:14px; }
+    html.translated-en .user-bar { padding-left:14px; padding-right:66px; }
+    html.translated-en .drawer-actions > button { text-align:left; }
     .drawer-section-label { color:var(--gold); font-size:.78rem; font-weight:900; margin:12px 2px 2px; }
     .visibility-toggle { display:flex; align-items:center; gap:9px; padding:10px 12px; border:1px solid var(--border); border-radius:12px; background:rgba(255,255,255,.035); cursor:pointer; font-size:.88rem; font-weight:800; }
     .visibility-toggle input { width:18px; height:18px; accent-color:var(--gold); flex:0 0 auto; }
@@ -1735,23 +1752,10 @@
         <div class="user-identity">
           <div class="user-name-row">
             <span id="userDisplayName" class="user-display-name">زائر</span>
-            <span id="userRoleChip" class="role-chip">زائر</span>
-            <span id="userActivityChip" class="activity-chip">⚡ متاح للعب</span>
+
           </div>
           <span id="userEmailSub" class="user-email-sub hidden"></span>
-          <div id="userBadgesStrip" style="margin-top:4px;"></div>
-          <div class="presence-pills">
-            <span class="presence-pill online">
-              <span class="dot-green"></span>
-              <span id="onlineUsersCount">0</span>
-            </span>
-            <span class="presence-pill total">
-              <span class="dot-red"></span>
-              <span id="totalRegisteredCount">0</span>
-            </span>
-            <button id="quickCopyClanTagBtn" type="button" class="presence-pill tag-copy hidden">✨ نسخ اسم الكلان</button>
-            <button id="quickCopyUidBtn" type="button" class="presence-pill tag-copy hidden">🆔 نسخ UID</button>
-          </div>
+
         </div>
       </div>
 
@@ -1770,6 +1774,13 @@
           <div id="drawerAccountEmail" class="drawer-account-email">وضع التصفح</div>
           <div id="drawerAccountRole" class="role-chip" style="display:inline-block; margin-top:8px;">زائر</div>
         </div>
+        <div class="drawer-profile-details">
+          <div class="drawer-detail-card"><div class="drawer-detail-label">الرتبة</div><span id="userRoleChip" class="role-chip">زائر</span></div>
+          <div class="drawer-detail-card"><div class="drawer-detail-label">حالة النشاط</div><span id="userActivityChip" class="activity-chip">⚡ متاح للعب</span></div>
+          <div class="drawer-detail-card"><div class="drawer-detail-label">الشارات والإنجازات</div><div id="userBadgesStrip" class="drawer-badges"></div></div>
+          <div class="drawer-detail-card"><div class="drawer-detail-label">إحصائيات البوابة</div><div class="drawer-stats-row"><span class="presence-pill online"><span class="dot-green"></span><span id="onlineUsersCount">0</span> متصل</span><span class="presence-pill total"><span class="dot-red"></span><span id="totalRegisteredCount">0</span> مسجل</span></div></div>
+          <div class="drawer-detail-card drawer-copy-actions"><div class="drawer-detail-label">اختصاراتك</div><button id="quickCopyClanTagBtn" type="button" class="btn btn-outline-gold btn-sm hidden">✨ نسخ اسم الكلان</button><button id="quickCopyUidBtn" type="button" class="btn btn-outline-gold btn-sm hidden">🆔 نسخ UID</button></div>
+        </div>
         <div class="drawer-actions">
           <div class="drawer-section-label">الحساب والعضوية</div>
           <button id="openProfileHubBtn" class="btn btn-outline-gold btn-sm hidden" type="button">🎖️ ملفي وإنجازاتي</button>
@@ -1780,6 +1791,9 @@
           <button id="logoutBtn" class="btn btn-dark btn-sm" type="button">↪ خروج</button>
           <div class="drawer-section-label">التخصيص</div>
           <button id="openAppearanceBtn" class="btn btn-dark btn-sm" type="button">🎨 المظهر والإعدادات</button>
+          <div class="drawer-section-label">اللغة</div>
+          <button id="languageToggleBtn" class="btn btn-dark btn-sm" type="button">🌐 English</button>
+          <div id="google_translate_element" aria-hidden="true"></div>
         </div>
       </aside>
     </div>
@@ -3127,6 +3141,31 @@
 
   <div id="toast" class="toast hidden"></div>
 
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('gedr_site_language') || 'ar';
+        document.documentElement.lang = saved;
+        document.documentElement.dir = saved === 'en' ? 'ltr' : 'rtl';
+        if (saved === 'en') document.documentElement.classList.add('translated-en');
+        document.cookie = 'googtrans=' + (saved === 'en' ? '/ar/en' : '/ar/ar') + ';path=/';
+      } catch (e) {}
+      window.googleTranslateElementInit = function () {
+        if (!window.google || !google.translate) return;
+        new google.translate.TranslateElement({pageLanguage:'ar', includedLanguages:'ar,en', autoDisplay:false}, 'google_translate_element');
+        var saved = localStorage.getItem('gedr_site_language') || 'ar';
+        if (saved === 'en') setTimeout(function () {
+          var select = document.querySelector('.goog-te-combo');
+          if (select) { select.value = 'en'; select.dispatchEvent(new Event('change')); }
+        }, 700);
+      };
+      var gt = document.createElement('script');
+      gt.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+      gt.async = true;
+      document.head.appendChild(gt);
+    })();
+  </script>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import {
@@ -3565,6 +3604,29 @@
     document.getElementById("closeAccountDrawer").addEventListener("click", closeAccountDrawer);
     accountDrawerBackdrop.addEventListener("click", (event) => { if (event.target === accountDrawerBackdrop) closeAccountDrawer(); });
     document.getElementById("openAppearanceBtn").addEventListener("click", () => { closeAccountDrawer(); openPage("appearancePage"); });
+    const languageToggleBtn = document.getElementById("languageToggleBtn");
+    function applySiteLanguage(language) {
+      const lang = language === "en" ? "en" : "ar";
+      localStorage.setItem("gedr_site_language", lang);
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "en" ? "ltr" : "rtl";
+      document.documentElement.classList.toggle("translated-en", lang === "en");
+      document.cookie = "googtrans=" + (lang === "en" ? "/ar/en" : "/ar/ar") + ";path=/";
+      languageToggleBtn.textContent = lang === "en" ? "🌐 العربية" : "🌐 English";
+      const translateSelect = document.querySelector(".goog-te-combo");
+      if (translateSelect) {
+        translateSelect.value = lang === "en" ? "en" : "ar";
+        translateSelect.dispatchEvent(new Event("change"));
+      } else {
+        showToast(lang === "en" ? "Translation service is loading. Try again in a moment." : "جاري تجهيز خدمة الترجمة، حاول بعد لحظة");
+        setTimeout(() => {
+          const retrySelect = document.querySelector(".goog-te-combo");
+          if (retrySelect) { retrySelect.value = lang === "en" ? "en" : "ar"; retrySelect.dispatchEvent(new Event("change")); }
+        }, 1200);
+      }
+    }
+    languageToggleBtn.addEventListener("click", () => applySiteLanguage((localStorage.getItem("gedr_site_language") || "ar") === "ar" ? "en" : "ar"));
+    languageToggleBtn.textContent = (localStorage.getItem("gedr_site_language") || "ar") === "en" ? "🌐 العربية" : "🌐 English";
     [openProfileHubBtn, changeNameBtn, openFeedbackBtn, logoutBtn].forEach((button) => button.addEventListener("click", closeAccountDrawer));
 
     // الملف الشخصي والإنجازات (1-15)
