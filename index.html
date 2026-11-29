@@ -1578,6 +1578,39 @@
       .security-stats-grid,
       .hall-stats-grid { grid-template-columns: 1fr; }
     }
+
+    /* القائمة الجانبية للحساب */
+    .account-menu-trigger {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--gold-border);
+      background: rgba(229,184,59,.12); color: #fde047; font-size: 1.65rem;
+      font-weight: 900; cursor: pointer; z-index: 3;
+    }
+    .user-bar { padding-left: 66px; }
+    .account-drawer-backdrop {
+      position: fixed; inset: 0; z-index: 3000; background: rgba(0,0,0,.68);
+      opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility .25s ease;
+    }
+    .account-drawer-backdrop.open { opacity: 1; visibility: visible; }
+    .account-drawer {
+      position: absolute; inset: 0 auto 0 0; width: 50vw; min-width: 0; max-width: 430px;
+      height: 100%; overflow-y: auto; padding: 20px 16px 28px;
+      background: linear-gradient(160deg, #191923, #09090e 78%);
+      border-right: 1px solid var(--gold-border); box-shadow: 12px 0 40px rgba(0,0,0,.55);
+      transform: translateX(-105%); transition: transform .28s ease;
+    }
+    .account-drawer-backdrop.open .account-drawer { transform: translateX(0); }
+    .drawer-top { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:16px; }
+    .drawer-account-card { padding:14px; border:1px solid var(--gold-border); border-radius:16px; background:rgba(229,184,59,.07); margin-bottom:14px; }
+    .drawer-account-name { font-weight:900; color:#fff; font-size:1.05rem; overflow-wrap:anywhere; }
+    .drawer-account-email { direction:ltr; text-align:right; color:#b4b6c4; font-size:.78rem; overflow-wrap:anywhere; margin-top:4px; }
+    .drawer-actions { display:flex; flex-direction:column; gap:9px; }
+    .drawer-actions > button { width:100%; text-align:right; }
+    .drawer-section-label { color:var(--gold); font-size:.78rem; font-weight:900; margin:12px 2px 2px; }
+    .visibility-toggle { display:flex; align-items:center; gap:9px; padding:10px 12px; border:1px solid var(--border); border-radius:12px; background:rgba(255,255,255,.035); cursor:pointer; font-size:.88rem; font-weight:800; }
+    .visibility-toggle input { width:18px; height:18px; accent-color:var(--gold); flex:0 0 auto; }
+    @media (max-width: 420px) { .account-drawer { width:50vw; min-width:0; padding:16px 12px 24px; } }
+
   </style>
 </head>
 <body>
@@ -1722,13 +1755,33 @@
         </div>
       </div>
 
-      <div class="user-controls">
-        <button id="openSecurityBtn" class="btn btn-security btn-sm hidden" type="button">🛡️ إدارة الأمان</button>
-        <button id="openProfileHubBtn" class="btn btn-outline-gold btn-sm hidden" type="button">🎖️ ملفي وإنجازاتي</button>
-        <button id="openFeedbackBtn" class="btn btn-outline-gold btn-sm" type="button">تقديم ملاحظة</button>
-        <button id="changeNameBtn" class="btn btn-dark btn-sm hidden" type="button">تغيير الاسم</button>
-        <button id="logoutBtn" class="btn btn-dark btn-sm" type="button">خروج</button>
-      </div>
+      <button id="accountMenuTrigger" class="account-menu-trigger" type="button" aria-label="فتح قائمة الحساب" aria-expanded="false">⋮</button>
+      <div class="user-controls" aria-hidden="true"></div>
+    </div>
+
+    <div id="accountDrawerBackdrop" class="account-drawer-backdrop" aria-hidden="true">
+      <aside class="account-drawer" role="dialog" aria-modal="true" aria-label="قائمة الحساب">
+        <div class="drawer-top">
+          <strong style="color:#fde047;">👤 حسابك</strong>
+          <button id="closeAccountDrawer" class="btn btn-dark btn-sm" type="button" aria-label="إغلاق القائمة">✕</button>
+        </div>
+        <div class="drawer-account-card">
+          <div id="drawerAccountName" class="drawer-account-name">زائر</div>
+          <div id="drawerAccountEmail" class="drawer-account-email">وضع التصفح</div>
+          <div id="drawerAccountRole" class="role-chip" style="display:inline-block; margin-top:8px;">زائر</div>
+        </div>
+        <div class="drawer-actions">
+          <div class="drawer-section-label">الحساب والعضوية</div>
+          <button id="openProfileHubBtn" class="btn btn-outline-gold btn-sm hidden" type="button">🎖️ ملفي وإنجازاتي</button>
+          <button id="changeNameBtn" class="btn btn-dark btn-sm hidden" type="button">✏️ تغيير الاسم</button>
+          <button id="openFeedbackBtn" class="btn btn-outline-gold btn-sm" type="button">✉️ تقديم ملاحظة</button>
+          <button id="openSecurityBtn" class="btn btn-security btn-sm hidden" type="button">🛡️ إدارة الأمان</button>
+          <div class="drawer-section-label">الجلسة</div>
+          <button id="logoutBtn" class="btn btn-dark btn-sm" type="button">↪ خروج</button>
+          <div class="drawer-section-label">التخصيص</div>
+          <button id="openAppearanceBtn" class="btn btn-dark btn-sm" type="button">🎨 المظهر والإعدادات</button>
+        </div>
+      </aside>
     </div>
 
     <div id="pinnedNewsBanner" class="pinned-banner hidden"></div>
@@ -1741,8 +1794,8 @@
 
     <!-- الصفحة الرئيسية -->
     <section id="homePage" class="hub-layout">
-      <div class="section-divider-label">✦ منصة الصدارة والتتويج</div>
-      <button class="fancy-tile hero-tile" type="button" data-page="leaderboardMenuPage">
+      <div class="section-divider-label" data-section-heading="leaderboard">✦ منصة الصدارة والتتويج</div>
+      <button class="fancy-tile hero-tile" type="button" data-page="leaderboardMenuPage" data-section-key="leaderboard">
         <div class="tile-header-row">
           <div style="display:flex; align-items:center; gap:12px;">
             <div class="tile-icon-frame">🥇</div>
@@ -1765,9 +1818,9 @@
         </div>
       </button>
 
-      <div class="section-divider-label">✦ ساحة التنافس والتجنيد</div>
+      <div class="section-divider-label" data-section-heading="contest,tryout">✦ ساحة التنافس والتجنيد</div>
       <div class="grid-2-modern">
-        <button class="fancy-tile" type="button" data-page="contestPage">
+        <button class="fancy-tile" type="button" data-page="contestPage" data-section-key="contest">
           <div class="tile-header-row">
             <div class="tile-icon-frame">🏆</div>
             <span id="contestStatusBadge" class="tile-status-badge">مفتوح</span>
@@ -1778,7 +1831,7 @@
           </div>
         </button>
 
-        <button class="fancy-tile" type="button" data-page="tryoutPage">
+        <button class="fancy-tile" type="button" data-page="tryoutPage" data-section-key="tryout">
           <div class="tile-header-row">
             <div class="tile-icon-frame">🎯</div>
             <span id="tryoutStatusBadge" class="tile-status-badge">متاح 55 مقعد</span>
@@ -1790,9 +1843,9 @@
         </button>
       </div>
 
-      <div class="section-divider-label">✦ البطولات والإنجازات</div>
+      <div class="section-divider-label" data-section-heading="tournaments,hall">✦ البطولات والإنجازات</div>
       <div class="grid-2-modern">
-        <button class="fancy-tile" type="button" data-page="tournamentsPage">
+        <button class="fancy-tile" type="button" data-page="tournamentsPage" data-section-key="tournaments">
           <div class="tile-header-row">
             <div class="tile-icon-frame">⚔️</div>
             <span id="tournamentsCountBadge" class="tile-status-badge gold">0 بطولة</span>
@@ -1803,7 +1856,7 @@
           </div>
         </button>
 
-        <button class="fancy-tile" type="button" data-page="hallOfFamePage">
+        <button class="fancy-tile" type="button" data-page="hallOfFamePage" data-section-key="hall">
           <div class="tile-header-row">
             <div class="tile-icon-frame">👑</div>
             <span class="tile-status-badge gold">سجل الشرف</span>
@@ -1815,9 +1868,9 @@
         </button>
       </div>
 
-      <div class="section-divider-label">✦ المجتمع والأخبار</div>
+      <div class="section-divider-label" data-section-heading="news,polls">✦ المجتمع والأخبار</div>
       <div class="grid-2-modern">
-        <button class="fancy-tile" type="button" data-page="newsPage">
+        <button class="fancy-tile" type="button" data-page="newsPage" data-section-key="news">
           <div class="tile-header-row">
             <div class="tile-icon-frame">📰</div>
             <span id="newsCountBadge" class="tile-status-badge gold">0 خبر</span>
@@ -1828,7 +1881,7 @@
           </div>
         </button>
 
-        <button class="fancy-tile" type="button" data-page="pollsPage">
+        <button class="fancy-tile" type="button" data-page="pollsPage" data-section-key="polls">
           <div class="tile-header-row">
             <div class="tile-icon-frame">📊</div>
             <span id="pollsCountBadge" class="tile-status-badge gold">0 تصويت</span>
@@ -1840,9 +1893,9 @@
         </button>
       </div>
 
-      <div class="section-divider-label">✦ الأدوات والهوية والروابط</div>
+      <div class="section-divider-label" data-section-heading="tools,links">✦ الأدوات والهوية والروابط</div>
       <div class="grid-3-modern">
-        <button class="fancy-tile" type="button" data-page="toolsPage">
+        <button class="fancy-tile" type="button" data-page="toolsPage" data-section-key="tools">
           <div class="tile-header-row">
             <div class="tile-icon-frame">🧮</div>
             <span class="tile-status-badge gold">أدوات</span>
@@ -1853,27 +1906,17 @@
           </div>
         </button>
 
-        <button class="fancy-tile" type="button" data-page="aboutClanPage">
+        <button class="fancy-tile" type="button" data-page="aboutClanPage" data-section-key="links">
           <div class="tile-header-row">
             <div class="tile-icon-frame">🏛️</div>
             <span class="tile-status-badge gold">الكلان</span>
           </div>
           <div class="tile-body-text">
-            <span class="tile-title">عن الكلان والروابط</span>
+            <span class="tile-title">روابط قد تساعدك</span>
             <span class="tile-desc">قصة الكلان، القيادة، الأسئلة الشائعة، والروابط</span>
           </div>
         </button>
 
-        <button class="fancy-tile" type="button" data-page="appearancePage">
-          <div class="tile-header-row">
-            <div class="tile-icon-frame">🎨</div>
-            <span class="tile-status-badge gold">تخصيص</span>
-          </div>
-          <div class="tile-body-text">
-            <span class="tile-title">المظهر والإعدادات</span>
-            <span class="tile-desc">السمات، خط القراءة المريح، والتنبيهات</span>
-          </div>
-        </button>
       </div>
     </section>
 
@@ -2030,6 +2073,23 @@
             </div>
             <button class="btn btn-gold btn-sm" type="submit">حفظ إعدادات البوابة</button>
           </form>
+        </div>
+
+        <div class="security-section-box" id="sectionsVisibilityAdminBox">
+          <strong style="color:#fde047;">👁️ إخفاء وإظهار خانات الصفحة الرئيسية (للمطور فقط):</strong>
+          <p style="color:var(--muted);font-size:.82rem;margin:6px 0 12px;">تُطبّق التغييرات فوراً على جميع الزوار، وتُحفظ في Firestore حتى بعد إعادة تحميل الموقع.</p>
+          <div class="grid-2-modern" style="gap:10px;">
+            <label class="visibility-toggle"><input type="checkbox" data-visibility-toggle="leaderboard" checked /> 🥇 المتصدرين</label>
+            <label class="visibility-toggle"><input type="checkbox" data-visibility-toggle="contest" checked /> 🏆 مشاركة في مسابقة</label>
+            <label class="visibility-toggle"><input type="checkbox" data-visibility-toggle="tryout" checked /> 🎯 اختبار الكلان</label>
+            <label class="visibility-toggle"><input type="checkbox" data-visibility-toggle="tournaments" checked /> ⚔️ البطولات والمباريات</label>
+            <label class="visibility-toggle"><input type="checkbox" data-visibility-toggle="hall" checked /> 👑 قاعة الأساطير</label>
+            <label class="visibility-toggle"><input type="checkbox" data-visibility-toggle="news" checked /> 📰 آخر الأخبار</label>
+            <label class="visibility-toggle"><input type="checkbox" data-visibility-toggle="polls" checked /> 📊 التصويت</label>
+            <label class="visibility-toggle"><input type="checkbox" data-visibility-toggle="tools" checked /> 🧮 الأدوات والحاسبات</label>
+            <label class="visibility-toggle" style="grid-column:1/-1;"><input type="checkbox" data-visibility-toggle="links" checked /> 🔗 روابط قد تساعدك</label>
+          </div>
+          <div id="sectionsVisibilityStatus" style="font-size:.8rem;color:var(--muted);margin-top:10px;" aria-live="polite">جاري تحميل إعدادات ظهور الخانات...</div>
         </div>
 
         <div class="security-section-box">
@@ -3272,6 +3332,7 @@
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
+        if (typeof closeAccountDrawer === "function") closeAccountDrawer();
         nicknameModal.classList.add("hidden");
         welcomeModal.classList.add("hidden");
         guestPromptModal.classList.add("hidden");
@@ -3485,8 +3546,26 @@
     changeNameBtn.addEventListener("click", () => openNicknameModal(true));
     openFeedbackBtn.addEventListener("click", () => openPage("feedbackPage"));
     openProfileHubBtn.addEventListener("click", () => { renderProfileHub(); openPage("profileHubPage"); });
-    openSecurityBtn.addEventListener("click", () => { if (isAdmin) openPage("securityPage"); });
+    openSecurityBtn.addEventListener("click", () => { if (isAdmin) { closeAccountDrawer(); openPage("securityPage"); } });
     topAnnouncementBar.addEventListener("click", () => openPage("newsPage"));
+
+    const accountDrawerBackdrop = document.getElementById("accountDrawerBackdrop");
+    const accountMenuTrigger = document.getElementById("accountMenuTrigger");
+    function openAccountDrawer() {
+      accountDrawerBackdrop.classList.add("open");
+      accountDrawerBackdrop.setAttribute("aria-hidden", "false");
+      accountMenuTrigger.setAttribute("aria-expanded", "true");
+    }
+    function closeAccountDrawer() {
+      accountDrawerBackdrop.classList.remove("open");
+      accountDrawerBackdrop.setAttribute("aria-hidden", "true");
+      accountMenuTrigger.setAttribute("aria-expanded", "false");
+    }
+    accountMenuTrigger.addEventListener("click", openAccountDrawer);
+    document.getElementById("closeAccountDrawer").addEventListener("click", closeAccountDrawer);
+    accountDrawerBackdrop.addEventListener("click", (event) => { if (event.target === accountDrawerBackdrop) closeAccountDrawer(); });
+    document.getElementById("openAppearanceBtn").addEventListener("click", () => { closeAccountDrawer(); openPage("appearancePage"); });
+    [openProfileHubBtn, changeNameBtn, openFeedbackBtn, logoutBtn].forEach((button) => button.addEventListener("click", closeAccountDrawer));
 
     // الملف الشخصي والإنجازات (1-15)
     function renderProfileHub() {
@@ -4112,6 +4191,70 @@
       if (snap.exists()) portalSettings = { ...portalSettings, ...snap.data() };
       applyPortalSettingsUI();
     }, () => applyPortalSettingsUI());
+
+    // التحكم المركزي في ظهور خانات الصفحة الرئيسية عبر Firestore
+    const SECTION_VISIBILITY_DEFAULTS = Object.freeze({
+      leaderboard: true, contest: true, tryout: true, tournaments: true,
+      hall: true, news: true, polls: true, tools: true, links: true
+    });
+    let sectionsVisibility = { ...SECTION_VISIBILITY_DEFAULTS };
+    let sectionsVisibilityReady = false;
+
+    function applySectionsVisibility() {
+      document.querySelectorAll(".fancy-tile[data-section-key]").forEach((tile) => {
+        const key = tile.dataset.sectionKey;
+        tile.classList.toggle("hidden", sectionsVisibility[key] === false);
+      });
+      document.querySelectorAll("[data-section-heading]").forEach((heading) => {
+        const keys = heading.dataset.sectionHeading.split(",").map((key) => key.trim());
+        heading.classList.toggle("hidden", !keys.some((key) => sectionsVisibility[key] !== false));
+      });
+      document.querySelectorAll("[data-visibility-toggle]").forEach((input) => {
+        const key = input.dataset.visibilityToggle;
+        input.checked = sectionsVisibility[key] !== false;
+        input.disabled = !isAdmin || !sectionsVisibilityReady;
+      });
+    }
+
+    onSnapshot(doc(db, "clan_data", "sections_visibility"), (snap) => {
+      sectionsVisibility = { ...SECTION_VISIBILITY_DEFAULTS, ...(snap.exists() ? snap.data() : {}) };
+      sectionsVisibilityReady = true;
+      applySectionsVisibility();
+      const status = document.getElementById("sectionsVisibilityStatus");
+      if (status) status.textContent = "تم تحميل إعدادات ظهور الخانات من Firestore.";
+    }, (error) => {
+      console.error("Sections visibility listener error:", error);
+      sectionsVisibilityReady = false;
+      applySectionsVisibility();
+      const status = document.getElementById("sectionsVisibilityStatus");
+      if (status) status.textContent = "تعذر تحميل إعدادات الخانات. تحقق من صلاحيات قراءة Firestore والاتصال.";
+    });
+
+    document.querySelectorAll("[data-visibility-toggle]").forEach((input) => {
+      input.addEventListener("change", async () => {
+        const key = input.dataset.visibilityToggle;
+        if (!isAdmin || !sectionsVisibilityReady || !(key in SECTION_VISIBILITY_DEFAULTS)) {
+          input.checked = sectionsVisibility[key] !== false;
+          showToast("هذا التحكم متاح للمطور فقط");
+          return;
+        }
+        const nextValue = input.checked;
+        input.disabled = true;
+        try {
+          await setDoc(doc(db, "clan_data", "sections_visibility"), { [key]: nextValue, updatedAt: serverTimestamp(), updatedBy: currentUser?.email || "" }, { merge: true });
+          await logAudit(`${nextValue ? "إظهار" : "إخفاء"} خانة الصفحة الرئيسية: ${key}`);
+          sectionsVisibility = { ...sectionsVisibility, [key]: nextValue };
+          applySectionsVisibility();
+          showToast(nextValue ? "تم إظهار الخانة للجميع" : "تم إخفاء الخانة عن الجميع");
+        } catch (error) {
+          console.error("Save sections visibility error:", error);
+          input.checked = sectionsVisibility[key] !== false;
+          showToast("تعذر حفظ التغيير. تحقق من صلاحيات Firestore.");
+        } finally {
+          input.disabled = !isAdmin || !sectionsVisibilityReady;
+        }
+      });
+    });
 
     document.getElementById("portalControlForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -4768,7 +4911,14 @@
     function syncUIState() {
       const email = currentUser?.email?.toLowerCase() || "";
       isAdmin = Boolean(currentUser && email === ADMIN_EMAIL.toLowerCase());
+      const drawerName = document.getElementById("drawerAccountName");
+      const drawerEmail = document.getElementById("drawerAccountEmail");
+      const drawerRole = document.getElementById("drawerAccountRole");
+      if (drawerName) drawerName.textContent = currentUser ? (getCustomNickname(currentUser.uid) || currentUser.displayName || "عضو") : "المتابعة كزائر";
+      if (drawerEmail) drawerEmail.textContent = currentUser?.email || "وضع التصفح كزائر";
+      if (drawerRole) drawerRole.textContent = isAdmin ? "👑 المطور" : (currentUser ? "🛡️ عضو مسجل" : "زائر");
       applyPortalSettingsUI();
+      applySectionsVisibility();
 
       if (portalSettings.maintenanceMode === "on" && !isAdmin) return;
 
