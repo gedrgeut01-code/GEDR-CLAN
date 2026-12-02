@@ -1629,15 +1629,6 @@
     @media (max-width: 420px) { .account-drawer { width:50vw; min-width:0; padding:16px 12px 24px; } }
 
   
-/* GEDR 100 expansion */
-.g100-launch{margin:18px 0 10px; width:100%; text-align:right; border:1px solid rgba(16,185,129,.7); background:linear-gradient(120deg,rgba(16,185,129,.16),rgba(229,184,59,.12)); border-radius:20px; padding:17px; color:#fff; cursor:pointer; box-shadow:0 12px 35px rgba(0,0,0,.22)}
-.g100-launch strong{display:block;color:#ffe078;font-size:1.18rem}.g100-launch span{display:block;color:#c9cad4;font-size:.86rem;margin-top:4px}
-.g100-hero{padding:18px;border:1px solid var(--gold-border);border-radius:22px;background:radial-gradient(circle at 90% 0%,rgba(16,185,129,.16),transparent 45%),linear-gradient(145deg,#17151c,#0c0c12);margin-bottom:14px}
-.g100-statgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}.g100-stat{border:1px solid var(--border);border-radius:14px;padding:10px;background:rgba(255,255,255,.035);text-align:center}.g100-stat b{display:block;color:#ffe078;font-size:1.25rem}.g100-toolbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.g100-toolbar input,.g100-toolbar select,.g100-field{width:100%;background:#11111a;color:#fff;border:1px solid var(--border);border-radius:12px;padding:12px;min-width:0}
-.g100-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.g100-card{border:1px solid var(--border);border-radius:17px;background:linear-gradient(145deg,rgba(26,26,38,.95),rgba(12,12,18,.95));padding:13px;min-width:0}.g100-card .g100-icon{font-size:1.45rem}.g100-card h3{font-size:.96rem;color:#ffe078;margin:6px 0 3px}.g100-card p{font-size:.78rem;color:#b9bac7;line-height:1.7;min-height:46px}.g100-card button{margin-top:9px;width:100%}.g100-tag{font-size:.68rem;color:#6ee7b7;border:1px solid rgba(16,185,129,.35);border-radius:20px;padding:2px 8px;display:inline-block}
-.g100-modal{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:10020;display:flex;align-items:center;justify-content:center;padding:14px}.g100-modal.hidden{display:none}.g100-modal-card{width:min(100%,520px);max-height:88vh;overflow:auto;border:1px solid var(--gold-border);border-radius:22px;background:#12121b;padding:18px;box-shadow:0 25px 80px #000}.g100-modal-card h3{color:#ffe078;font-size:1.15rem;margin-bottom:6px}.g100-modal-card p{color:#c3c4ce;font-size:.86rem;margin-bottom:12px}.g100-modal-card textarea,.g100-modal-card input,.g100-modal-card select{width:100%;background:#08080e;border:1px solid var(--border);border-radius:12px;color:white;padding:12px;margin:5px 0}.g100-result{white-space:pre-wrap;word-break:break-word;border:1px solid rgba(16,185,129,.35);background:rgba(16,185,129,.07);border-radius:13px;padding:12px;margin-top:12px;color:#e8e9ef;min-height:44px}.g100-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.g100-actions button{flex:1;min-width:120px}.g100-owner{border:1px solid rgba(245,203,76,.6);border-radius:18px;padding:14px;background:rgba(229,184,59,.07);margin:14px 0}.g100-owner h3{color:#ffe078;margin-bottom:6px}.g100-small{font-size:.72rem;color:#aeb0bd;margin-top:8px}
-@media(max-width:420px){.g100-grid{grid-template-columns:1fr}.g100-toolbar{grid-template-columns:1fr}.g100-statgrid{grid-template-columns:repeat(3,1fr)}}
-
 </style>
 </head>
 <body>
@@ -1942,35 +1933,6 @@
         </button>
 
       </div>
-      <button type="button" class="g100-launch" data-page="gedr100Page">
-        <strong>🚀 GEDR 100 — مركز الإضافات الجديد</strong>
-        <span>100 إضافة مرتبة في 10 أقسام — أدوات تنظيمية محلية مع توضيح ما يحتاج ربطاً خادمياً لتفعيل العمل المشترك.</span>
-      </button>
-    </section>
-
-
-    <section id="gedr100Page" class="hidden">
-      <div class="subpage-header"><h2 class="subpage-title">🚀 GEDR 100 — مركز الإضافات</h2><button class="btn btn-dark btn-sm back-btn" type="button">← رجوع</button></div>
-      <div class="g100-hero">
-        <div style="color:#6ee7b7;font-weight:900;font-size:.78rem;letter-spacing:1px">GEDR CLAN / NEXT GENERATION</div>
-        <h2 style="font-size:1.45rem;color:#ffe078;margin-top:5px">مئة إضافة. مساحة واحدة. هوية واحدة.</h2>
-        <p style="color:#c6c7d1;font-size:.86rem;margin-top:5px">هذه النسخة تضم 100 مدخل مطابقاً لقائمتك وأدوات تنظيم وحساب وتجهيز. تُحفظ السجلات محلياً على هذا الجهاز؛ المحادثات الحية والتصويت المشترك والصلاحيات والتنبيهات السحابية تحتاج إعداد Firebase وقواعد أمان قبل تفعيلها بين الأعضاء.</p>
-        <div class="g100-statgrid"><div class="g100-stat"><b>100</b><span>إضافة</span></div><div class="g100-stat"><b>10</b><span>أقسام</span></div><div class="g100-stat"><b id="g100UsedCount">0</b><span>سجلات محلية</span></div></div>
-      </div>
-      <div class="g100-toolbar"><input id="g100Search" type="search" placeholder="🔎 ابحث عن إضافة..."/><select id="g100Category"><option value="all">كل الأقسام</option></select></div>
-      <div id="g100FeatureGrid" class="g100-grid"></div>
-      <div id="g100OwnerPanel" class="g100-owner hidden">
-        <h3>👑 مركز المؤسس — صلاحياتك الكاملة</h3>
-        <p style="font-size:.82rem;color:#d0cfbf">تم التعرف على حساب المؤسس من صلاحية الموقع الحالية. هذه اللوحة لا تمنح أي صلاحيات إضافية لحسابات أخرى.</p>
-        <div class="g100-actions"><button id="g100ExportBtn" class="btn btn-gold btn-sm" type="button">📦 تصدير بيانات المركز</button><button id="g100ClearBtn" class="btn btn-dark btn-sm" type="button">🧹 مسح بيانات المركز من هذا الجهاز</button><button id="g100SecurityBtn" class="btn btn-outline-gold btn-sm" type="button">🛡️ إدارة الأمان الحالية</button></div>
-        <div class="g100-small">تنبيه: تصدير/مسح بيانات هذا المركز محلي فقط. صلاحيات Firestore الحالية تبقى كما هي ولا يتم تجاوزها من الواجهة.</div>
-      </div>
-    </section>
-
-    <div id="g100Modal" class="g100-modal hidden" role="dialog" aria-modal="true" aria-labelledby="g100ModalTitle">
-      <div class="g100-modal-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3 id="g100ModalTitle">أداة GEDR</h3><button id="g100Close" class="btn btn-dark btn-sm" type="button">✕</button></div><p id="g100ModalDesc"></p><div id="g100FormFields"></div><div class="g100-actions"><button id="g100Run" class="btn btn-gold btn-sm" type="button">تنفيذ</button><button id="g100Save" class="btn btn-outline-gold btn-sm" type="button">حفظ السجل</button><button id="g100Copy" class="btn btn-dark btn-sm" type="button">نسخ النتيجة</button></div><div id="g100Result" class="g100-result">ستظهر النتيجة هنا.</div><div class="g100-small">بيانات هذه الأداة محفوظة محلياً في متصفحك فقط، ولا تظهر تلقائياً لبقية الأعضاء.</div></div>
-    </div>
-
     <!-- صفحة الملف الشخصي والإنجازات والعضوية (1-15) -->
     <section id="profileHubPage" class="hidden">
       <div class="subpage-header">
@@ -3291,6 +3253,7 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
     const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
 
     const bootSplash = document.getElementById("bootSplash");
     const networkBanner = document.getElementById("networkBanner");
@@ -3389,7 +3352,7 @@
       "newsPage", "pollsPage", "contestPage", "tryoutPage", "feedbackPage",
       "leaderboardMenuPage", "clanLeaderboardPage", "contestLeaderboardPage",
       "tournamentsPage", "hallOfFamePage", "securityPage", "profileHubPage",
-      "toolsPage", "aboutClanPage", "appearancePage", "gedr100Page"
+      "toolsPage", "aboutClanPage", "appearancePage"
     ];
 
     // شبكة الإنترنت
@@ -3863,7 +3826,7 @@
     }
 
     document.querySelectorAll("[data-page]").forEach((btn) => {
-      btn.addEventListener("click", () => { openPage(btn.dataset.page); if (btn.dataset.page === "gedr100Page") window.dispatchEvent(new Event("gedr100:open")); });
+      btn.addEventListener("click", () => openPage(btn.dataset.page));
     });
     document.querySelectorAll(".back-btn").forEach((btn) => btn.addEventListener("click", goHome));
     document.querySelectorAll("[data-back-target]").forEach((btn) => {
@@ -4961,23 +4924,69 @@
     }
 
     await setPersistence(auth, browserLocalPersistence).catch(() => {});
-    getRedirectResult(auth).catch((err) => { if (err?.code) showError("تعذر إتمام تسجيل الدخول (" + err.code + ")"); });
+
+    // استعادة نتيجة تسجيل الدخول بعد الرجوع من Google.
+    try {
+      const redirectResult = await getRedirectResult(auth);
+      if (redirectResult?.user) {
+        const banInfo = await checkBanDirectFromServer(redirectResult.user);
+        if (banInfo) {
+          await kickBannedUser(redirectResult.user, banInfo);
+        } else {
+          localStorage.removeItem(DEVICE_BAN_FLAG);
+        }
+      }
+    } catch (err) {
+      const code = err?.code || "auth/unknown";
+      if (code === "auth/unauthorized-domain") {
+        showError("هذا النطاق غير مضاف إلى النطاقات المسموح بها في Firebase Authentication.");
+      } else {
+        showError("تعذر إكمال تسجيل الدخول عبر Google. افتح الموقع في Chrome ثم حاول مجدداً (" + code + ").");
+      }
+    }
+
+    function shouldUseRedirectLogin() {
+      const ua = navigator.userAgent || "";
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(ua);
+      const isEmbedded = /Instagram|FBAN|FBAV|TikTok|Line|Snapchat|WhatsApp/i.test(ua);
+      return isMobile || isEmbedded;
+    }
 
     async function handleGoogleSignIn() {
       clearError();
       googleLoginBtn.disabled = true;
+
       try {
+        // على الهواتف والمتصفحات المدمجة نستخدم التحويل الكامل بدلاً من النافذة المنبثقة.
+        if (shouldUseRedirectLogin()) {
+          await signInWithRedirect(auth, provider);
+          return;
+        }
+
         const cred = await signInWithPopup(auth, provider);
         if (cred?.user) {
           const banInfo = await checkBanDirectFromServer(cred.user);
-          if (banInfo) { await kickBannedUser(cred.user, banInfo); return; }
+          if (banInfo) {
+            await kickBannedUser(cred.user, banInfo);
+            return;
+          }
           localStorage.removeItem(DEVICE_BAN_FLAG);
         }
       } catch (err) {
-        if (err.code === "auth/popup-blocked" || /Instagram|FBAN|FBAV|TikTok|Line|Snapchat/i.test(navigator.userAgent)) {
-          await signInWithRedirect(auth, provider).catch(() => {});
+        const code = err?.code || "auth/unknown";
+        if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment") {
+          try {
+            await signInWithRedirect(auth, provider);
+            return;
+          } catch (redirectErr) {
+            showError("تعذر فتح تسجيل الدخول عبر Google. افتح الموقع في Chrome وحاول مجدداً (" + (redirectErr?.code || code) + ").");
+          }
+        } else if (code === "auth/unauthorized-domain") {
+          showError("رابط الموقع غير مصرح به في Firebase. أضف gedrgeut01-code.github.io إلى Authorized domains.");
+        } else if (code === "auth/popup-closed-by-user") {
+          showError("أُغلقت نافذة Google قبل اكتمال تسجيل الدخول. اضغط تسجيل الدخول مجدداً، أو افتح الموقع في Chrome.");
         } else {
-          showError("لا يمكنك تسجيل الدخول الآن: " + (err.code || ""));
+          showError("لا يمكنك تسجيل الدخول الآن. رمز الخطأ: " + code);
         }
       } finally {
         googleLoginBtn.disabled = false;
@@ -5598,70 +5607,6 @@
       renderReminders();
     });
 
-
-    // GEDR 100: independent utility hub. Personal records stay on this device.
-    const GEDR100_FEATURES = [{"id":1,"category":"نظام المجتمع والتواصل","icon":"💬","name":"محادثات خاصة بين الأعضاء","description":"منظم لتجهيز رسائل التواصل؛ المحادثة الحية بين الحسابات تحتاج تفعيل خدمة الرسائل وقواعدها.","kind":"generator"},{"id":2,"category":"نظام المجتمع والتواصل","icon":"🗨️","name":"غرفة دردشة عامة للكلان","description":"مساحة تجهيز رسائل الدردشة؛ البث المباشر المشترك يحتاج إعداد Firestore.","kind":"note"},{"id":3,"category":"نظام المجتمع والتواصل","icon":"🧵","name":"إنشاء مواضيع للنقاش","description":"أنشئ موضوعاً ومحاور وأسئلة للنقاش.","kind":"planner"},{"id":4,"category":"نظام المجتمع والتواصل","icon":"❤️","name":"التفاعل مع منشورات الأعضاء","description":"سجل التفاعلات التي تريد متابعتها.","kind":"tracker"},{"id":5,"category":"نظام المجتمع والتواصل","icon":"💭","name":"التعليق والردود المتسلسلة","description":"جهّز التعليقات والردود المرتبطة بموضوع.","kind":"generator"},{"id":6,"category":"نظام المجتمع والتواصل","icon":"@️⃣","name":"الإشارة إلى عضو باستخدام اسمه","description":"نسّق أسماء الأعضاء والإشارات.","kind":"template"},{"id":7,"category":"نظام المجتمع والتواصل","icon":"🔖","name":"حفظ المنشورات في المفضلة","description":"احفظ روابط ونصوص المنشورات على هذا الجهاز.","kind":"note"},{"id":8,"category":"نظام المجتمع والتواصل","icon":"🤝","name":"نظام طلبات الصداقة","description":"تابع طلبات الصداقة وحالاتها محلياً.","kind":"tracker"},{"id":9,"category":"نظام المجتمع والتواصل","icon":"👤","name":"متابعة الأعضاء المفضلين","description":"أنشئ قائمة بالأعضاء الذين تتابعهم.","kind":"tracker"},{"id":10,"category":"نظام المجتمع والتواصل","icon":"🟢","name":"حالة مخصصة لكل عضو مع رسالة شخصية","description":"اكتب حالة ورسالة شخصية جاهزة للنسخ.","kind":"generator"},{"id":11,"category":"نظام الحسابات والهوية","icon":"🪪","name":"بطاقة هوية رقمية قابلة للمشاركة","description":"جهّز بطاقة تعريف رقمية قابلة للنسخ والمشاركة.","kind":"template"},{"id":12,"category":"نظام الحسابات والهوية","icon":"🖼️","name":"معرض صور شخصي","description":"أنشئ فهرساً لصورك وروابطها.","kind":"tracker"},{"id":13,"category":"نظام الحسابات والهوية","icon":"🎨","name":"تخصيص إطار الصورة الشخصية","description":"اختر وصفاً ونمطاً لإطار صورتك.","kind":"generator"},{"id":14,"category":"نظام الحسابات والهوية","icon":"🏷️","name":"ألقاب شخصية قابلة للاختيار","description":"أنشئ قائمة ألقاب واختر منها.","kind":"generator"},{"id":15,"category":"نظام الحسابات والهوية","icon":"🧬","name":"صفحة تاريخ العضوية","description":"وثّق محطات وتواريخ عضويتك.","kind":"planner"},{"id":16,"category":"نظام الحسابات والهوية","icon":"📈","name":"إحصائيات نشاط الحساب","description":"سجّل جلسات نشاطك واحسبها.","kind":"tracker"},{"id":17,"category":"نظام الحسابات والهوية","icon":"🏅","name":"سجل الجوائز الشخصية","description":"احتفظ بسجل الجوائز والإنجازات.","kind":"tracker"},{"id":18,"category":"نظام الحسابات والهوية","icon":"🔐","name":"سجل جلسات تسجيل الدخول","description":"دوّن جلسات الدخول للمراجعة؛ لا يقرأ سجل Firebase الفعلي تلقائياً.","kind":"checklist"},{"id":19,"category":"نظام الحسابات والهوية","icon":"📱","name":"إدارة الأجهزة المتصلة","description":"أنشئ قائمة مراجعة لأجهزتك؛ فصل الجلسات يتطلب تكامل المصادقة.","kind":"checklist"},{"id":20,"category":"نظام الحسابات والهوية","icon":"🪄","name":"تخصيص رابط الملف الشخصي","description":"جهّز رابطاً مخصصاً قابلاً للمشاركة.","kind":"template"},{"id":21,"category":"نظام المهام والتحديات","icon":"📅","name":"مهام يومية للأعضاء","description":"أنشئ قائمة مهام يومية وتابعها.","kind":"checklist"},{"id":22,"category":"نظام المهام والتحديات","icon":"🗓️","name":"مهام أسبوعية","description":"خطط مهام الأسبوع.","kind":"planner"},{"id":23,"category":"نظام المهام والتحديات","icon":"🎯","name":"تحديات شهرية","description":"صغ تحدياً شهرياً مع هدف وموعد.","kind":"planner"},{"id":24,"category":"نظام المهام والتحديات","icon":"🔥","name":"سلسلة إنجاز المهام المتتالية","description":"سجّل أيام الالتزام المتتالية.","kind":"tracker"},{"id":25,"category":"نظام المهام والتحديات","icon":"⭐","name":"نقاط خبرة XP","description":"احسب نقاط الخبرة من الأنشطة المدخلة.","kind":"calc"},{"id":26,"category":"نظام المهام والتحديات","icon":"⬆️","name":"مستويات تقدم العضو","description":"احسب التقدم نحو المستوى التالي.","kind":"calc"},{"id":27,"category":"نظام المهام والتحديات","icon":"🎁","name":"مكافآت عند إكمال المهام","description":"اربط المكافآت بأهدافك.","kind":"planner"},{"id":28,"category":"نظام المهام والتحديات","icon":"🧩","name":"تحديات سرية مخفية","description":"اختر تحدياً من قائمة تحدياتك.","kind":"random"},{"id":29,"category":"نظام المهام والتحديات","icon":"🏁","name":"تحديات بين عضوين","description":"قارن وسجّل مواجهة بين عضوين.","kind":"compare"},{"id":30,"category":"نظام المهام والتحديات","icon":"📜","name":"سجل المهام المكتملة","description":"احفظ المهام والإنجازات المكتملة.","kind":"tracker"},{"id":31,"category":"نظام الفعاليات والتجارب","icon":"🗓️","name":"تقويم فعاليات تفاعلي","description":"خطط مواعيد الفعاليات وسجّلها.","kind":"planner"},{"id":32,"category":"نظام الفعاليات والتجارب","icon":"⏰","name":"تذكير قبل موعد الفعالية","description":"أنشئ تذكيراً محلياً بموعد الفعالية.","kind":"planner"},{"id":33,"category":"نظام الفعاليات والتجارب","icon":"🎟️","name":"تذاكر رقمية للفعاليات","description":"جهّز بطاقة حضور نصية.","kind":"template"},{"id":34,"category":"نظام الفعاليات والتجارب","icon":"📍","name":"صفحة تفاصيل كل فعالية","description":"نسّق تفاصيل ومكان وموعد الفعالية.","kind":"template"},{"id":35,"category":"نظام الفعاليات والتجارب","icon":"👥","name":"قائمة الحضور المؤكدين","description":"جهّز قائمة أسماء الحضور.","kind":"checklist"},{"id":36,"category":"نظام الفعاليات والتجارب","icon":"📝","name":"قائمة انتظار تلقائية","description":"رتّب أسماء الانتظار حسب الأولوية.","kind":"tracker"},{"id":37,"category":"نظام الفعاليات والتجارب","icon":"🎲","name":"نظام توزيع الفرق عشوائياً","description":"قسّم قائمة اللاعبين إلى فرق عشوائية.","kind":"random"},{"id":38,"category":"نظام الفعاليات والتجارب","icon":"🧑‍⚖️","name":"تعيين حكام للفعاليات","description":"وزّع أسماء الحكام على الجولات.","kind":"random"},{"id":39,"category":"نظام الفعاليات والتجارب","icon":"📊","name":"تقييم الفعالية بعد انتهائها","description":"احسب تقييم الفعالية من الدرجات المدخلة.","kind":"calc"},{"id":40,"category":"نظام الفعاليات والتجارب","icon":"🏆","name":"أرشيف نتائج الفعاليات السابقة","description":"احفظ النتائج والمراكز.","kind":"tracker"},{"id":41,"category":"نظام الإحصائيات والتحليل","icon":"📊","name":"لوحة إحصائيات شاملة للكلان","description":"اجمع الأرقام التي تدخلها في لوحة ملخص.","kind":"tracker"},{"id":42,"category":"نظام الإحصائيات والتحليل","icon":"📈","name":"رسم بياني لتطور نشاط الأعضاء","description":"سجّل نقاط النشاط حسب التاريخ.","kind":"tracker"},{"id":43,"category":"نظام الإحصائيات والتحليل","icon":"🕒","name":"تحليل أوقات نشاط المجتمع","description":"حلّل أوقات الجلسات التي تدخلها.","kind":"calc"},{"id":44,"category":"نظام الإحصائيات والتحليل","icon":"📉","name":"إحصائية الأعضاء غير النشطين","description":"دوّن آخر نشاط للأعضاء لمراجعته.","kind":"tracker"},{"id":45,"category":"نظام الإحصائيات والتحليل","icon":"🥇","name":"مقارنة أداء عضوين","description":"قارن بيانات عضوين.","kind":"compare"},{"id":46,"category":"نظام الإحصائيات والتحليل","icon":"📊","name":"تحليل تطور نقاط الخبرة","description":"احسب معدل اكتساب XP.","kind":"calc"},{"id":47,"category":"نظام الإحصائيات والتحليل","icon":"🧭","name":"خريطة نشاط المجتمع","description":"رتّب أهداف ومناطق النشاط.","kind":"planner"},{"id":48,"category":"نظام الإحصائيات والتحليل","icon":"📆","name":"تقرير شهري تلقائي","description":"كوّن مسودة تقرير شهري من بياناتك.","kind":"template"},{"id":49,"category":"نظام الإحصائيات والتحليل","icon":"📥","name":"تصدير تقارير PDF","description":"جهّز محتوى التقرير؛ حفظ PDF يحتاج طباعة المتصفح.","kind":"template"},{"id":50,"category":"نظام الإحصائيات والتحليل","icon":"🔍","name":"سجل التغييرات والإحصائيات التاريخية","description":"وثّق التغيرات والأرقام مع التاريخ.","kind":"note"},{"id":51,"category":"أدوات الإدارة والتحكم","icon":"🧑‍💼","name":"نظام رتب وصلاحيات متعدد المستويات","description":"صمّم مخطط الرتب والصلاحيات؛ فرض الصلاحيات يحتاج قواعد خادم.","kind":"template"},{"id":52,"category":"أدوات الإدارة والتحكم","icon":"🛡️","name":"لوحة مراقبة المخالفات","description":"أنشئ قائمة مراجعة للمخالفات.","kind":"checklist"},{"id":53,"category":"أدوات الإدارة والتحكم","icon":"⚖️","name":"نظام إنذارات تدريجي","description":"وثّق الإنذارات وأسبابها.","kind":"tracker"},{"id":54,"category":"أدوات الإدارة والتحكم","icon":"📋","name":"سجل قرارات الإدارة","description":"سجّل القرارات ومبرراتها.","kind":"tracker"},{"id":55,"category":"أدوات الإدارة والتحكم","icon":"📨","name":"صندوق طلبات الإدارة","description":"نظّم الطلبات وحالة متابعتها.","kind":"tracker"},{"id":56,"category":"أدوات الإدارة والتحكم","icon":"🚨","name":"نظام بلاغات متطور مع متابعة الحالة","description":"سجّل البلاغات وحالة معالجتها.","kind":"tracker"},{"id":57,"category":"أدوات الإدارة والتحكم","icon":"🔒","name":"قفل مؤقت للتعليقات والمنشورات","description":"جهّز قائمة إجراءات التجميد؛ القفل الفعلي يحتاج صلاحيات خادم.","kind":"checklist"},{"id":58,"category":"أدوات الإدارة والتحكم","icon":"📢","name":"إرسال إعلان جماعي للأعضاء","description":"أنشئ إعلاناً جماعياً جاهزاً للنسخ.","kind":"generator"},{"id":59,"category":"أدوات الإدارة والتحكم","icon":"🗂️","name":"إدارة ملفات ومستندات الكلان","description":"أنشئ فهرس ملفات وروابطها.","kind":"tracker"},{"id":60,"category":"أدوات الإدارة والتحكم","icon":"🧾","name":"سجل تدقيق لكل إجراء إداري","description":"وثّق الإجراءات الإدارية.","kind":"tracker"},{"id":61,"category":"مركز المحتوى والمعرفة","icon":"📚","name":"مكتبة تعليمية خاصة بالكلان","description":"أنشئ مكتبة مراجع وروابط تعليمية.","kind":"tracker"},{"id":62,"category":"مركز المحتوى والمعرفة","icon":"🎓","name":"دروس ودورات للأعضاء","description":"رتّب الدروس والدورات حسب المستوى.","kind":"planner"},{"id":63,"category":"مركز المحتوى والمعرفة","icon":"🧠","name":"اختبارات معلومات تفاعلية","description":"جهّز أسئلة وقائمة تحقق للإجابات.","kind":"checklist"},{"id":64,"category":"مركز المحتوى والمعرفة","icon":"📖","name":"موسوعة مصطلحات الكلان","description":"احفظ المصطلحات وتعريفاتها.","kind":"note"},{"id":65,"category":"مركز المحتوى والمعرفة","icon":"🧩","name":"دليل المبتدئين التفاعلي","description":"أنشئ خطوات إرشادية للاعب الجديد.","kind":"checklist"},{"id":66,"category":"مركز المحتوى والمعرفة","icon":"📰","name":"مجلة GEDR الشهرية","description":"خطط أقسام المجلة الشهرية.","kind":"planner"},{"id":67,"category":"مركز المحتوى والمعرفة","icon":"🎬","name":"معرض تسجيلات المباريات","description":"احفظ روابط التسجيلات ووصفها.","kind":"tracker"},{"id":68,"category":"مركز المحتوى والمعرفة","icon":"🖼️","name":"معرض أعمال وتصاميم الأعضاء","description":"أنشئ فهرس أعمال وروابطها.","kind":"tracker"},{"id":69,"category":"مركز المحتوى والمعرفة","icon":"📑","name":"مكتبة قوانين قابلة للبحث","description":"رتّب القوانين في نص قابل للبحث.","kind":"template"},{"id":70,"category":"مركز المحتوى والمعرفة","icon":"🔎","name":"محرك بحث شامل داخل محتوى الموقع","description":"ابحث ضمن سجلات هذا المركز المحلي.","kind":"note"},{"id":71,"category":"الأدوات الذكية","icon":"🤖","name":"مساعد GEDR الذكي داخل الموقع","description":"أنشئ مسودة مساعدة من وصفك؛ لا يتصل بنموذج ذكاء اصطناعي خارجي.","kind":"generator"},{"id":72,"category":"الأدوات الذكية","icon":"🎨","name":"مولّد بطاقات أعضاء تلقائي","description":"كوّن بطاقة عضو من بيانات قصيرة.","kind":"template"},{"id":73,"category":"الأدوات الذكية","icon":"🏷️","name":"مولّد تصاميم أسماء الكلان","description":"اقترح تنسيقات نصية للاسم.","kind":"generator"},{"id":74,"category":"الأدوات الذكية","icon":"🧮","name":"حاسبة توزيع نقاط XP","description":"اجمع النقاط وطبّق معاملات.","kind":"calc"},{"id":75,"category":"الأدوات الذكية","icon":"🎯","name":"مولّد تحديات عشوائية","description":"اختر تحدياً عشوائياً من الخيارات.","kind":"random"},{"id":76,"category":"الأدوات الذكية","icon":"🧠","name":"مساعد اختيار تشكيلة الفريق","description":"جهّز توزيع الأدوار على أعضاء الفريق.","kind":"template"},{"id":77,"category":"الأدوات الذكية","icon":"📊","name":"محلل نتائج المباريات المدخلة","description":"احسب مؤشرات من أرقام المباراة.","kind":"calc"},{"id":78,"category":"الأدوات الذكية","icon":"📝","name":"مولّد تقارير الفعاليات","description":"أنشئ مسودة تقرير فعالية.","kind":"template"},{"id":79,"category":"الأدوات الذكية","icon":"🌍","name":"مترجم رسائل داخلي متعدد اللغات","description":"جهّز النصوص للترجمة؛ الترجمة الآلية تتطلب خدمة ترجمة.","kind":"note"},{"id":80,"category":"الأدوات الذكية","icon":"🔔","name":"مركز تنبيهات ذكي حسب اهتمامات العضو","description":"رتّب تذكيراتك واهتماماتك.","kind":"planner"},{"id":81,"category":"تجربة المستخدم والتخصيص","icon":"🔎","name":"بحث سريع عن أي صفحة","description":"ابحث عن أدوات المركز بسرعة.","kind":"note"},{"id":82,"category":"تجربة المستخدم والتخصيص","icon":"⭐","name":"قائمة اختصارات مخصصة","description":"احفظ اختصاراتك المفضلة.","kind":"tracker"},{"id":83,"category":"تجربة المستخدم والتخصيص","icon":"🧭","name":"سجل الصفحات التي زارها العضو","description":"دوّن الصفحات التي تريد الرجوع إليها.","kind":"tracker"},{"id":84,"category":"تجربة المستخدم والتخصيص","icon":"🎨","name":"محرر ألوان شخصي للواجهة","description":"احفظ لوحة الألوان المفضلة.","kind":"template"},{"id":85,"category":"تجربة المستخدم والتخصيص","icon":"🖥️","name":"وضع واجهة مبسط","description":"أنشئ قائمة تفضيلات للواجهة المبسطة.","kind":"checklist"},{"id":86,"category":"تجربة المستخدم والتخصيص","icon":"📱","name":"وضع استخدام بيد واحدة للهاتف","description":"جهّز قائمة اختصارات للهاتف.","kind":"checklist"},{"id":87,"category":"تجربة المستخدم والتخصيص","icon":"🔠","name":"التحكم بحجم الخط","description":"احفظ تفضيل حجم النص.","kind":"note"},{"id":88,"category":"تجربة المستخدم والتخصيص","icon":"♿","name":"تحسينات الوصول لذوي الاحتياجات","description":"راجع عناصر سهولة الوصول.","kind":"checklist"},{"id":89,"category":"تجربة المستخدم والتخصيص","icon":"⚡","name":"شاشة تحميل ذكية ومؤشر تقدم","description":"أنشئ خطوات تقدم قابلة للمتابعة.","kind":"checklist"},{"id":90,"category":"تجربة المستخدم والتخصيص","icon":"📴","name":"وضع قراءة الصفحات المحفوظة دون اتصال","description":"احفظ نصوصاً للقراءة دون اتصال.","kind":"note"},{"id":91,"category":"الأنظمة المتقدمة والابتكار","icon":"🏛️","name":"مجلس إدارة افتراضي للكلان","description":"أنشئ محضر اجتماع منظم.","kind":"template"},{"id":92,"category":"الأنظمة المتقدمة والابتكار","icon":"🗳️","name":"نظام انتخابات داخلية للمناصب","description":"نظّم المرشحين والأصوات؛ التصويت الملزم يحتاج خادماً آمناً.","kind":"tracker"},{"id":93,"category":"الأنظمة المتقدمة والابتكار","icon":"📜","name":"نظام اقتراحات مع تصويت ومتابعة التنفيذ","description":"احفظ الاقتراحات وحالة تنفيذها.","kind":"tracker"},{"id":94,"category":"الأنظمة المتقدمة والابتكار","icon":"🤝","name":"نظام تحالفات بين مجموعات اللاعبين","description":"وثّق المجموعات وأهداف التعاون.","kind":"planner"},{"id":95,"category":"الأنظمة المتقدمة والابتكار","icon":"🏅","name":"نظام جوائز موسمية","description":"أنشئ الجوائز وشروطها.","kind":"template"},{"id":96,"category":"الأنظمة المتقدمة والابتكار","icon":"🪙","name":"عملة افتراضية داخلية غير مالية","description":"سجّل رصيداً تجريبياً محلياً غير مالي.","kind":"tracker"},{"id":97,"category":"الأنظمة المتقدمة والابتكار","icon":"🛍️","name":"متجر مكافآت افتراضي بالنقاط","description":"رتّب المكافآت وأسعارها بالنقاط.","kind":"tracker"},{"id":98,"category":"الأنظمة المتقدمة والابتكار","icon":"🎁","name":"نظام هدايا بين الأعضاء","description":"وثّق الهدايا الرمزية.","kind":"tracker"},{"id":99,"category":"الأنظمة المتقدمة والابتكار","icon":"🧪","name":"مختبر تجريبي لميزات الموقع الجديدة","description":"سجّل الأفكار ونتائج التجربة.","kind":"planner"},{"id":100,"category":"الأنظمة المتقدمة والابتكار","icon":"🚀","name":"مركز إصدارات وتحديثات GEDR CLAN","description":"وثّق الإصدارات والتحديثات.","kind":"tracker"}];
-    const g100StoreKey = "gedr100_records_v1";
-    let g100ActiveFeature = null;
-    let g100LastOutput = "";
-    let g100TimerHandle = null;
-    const g100 = (id) => document.getElementById(id);
-    const g100Read = () => { try { return JSON.parse(localStorage.getItem(g100StoreKey) || "{}"); } catch { return {}; } };
-    const g100Write = (data) => { localStorage.setItem(g100StoreKey, JSON.stringify(data)); g100UpdateCount(); };
-    function g100UpdateCount(){ const d=g100Read(); const n=Object.values(d).reduce((a,v)=>a+(Array.isArray(v)?v.length:(v?1:0)),0); if(g100("g100UsedCount")) g100("g100UsedCount").textContent=String(n); }
-    function g100Render(){
-      const grid=g100("g100FeatureGrid"); if(!grid)return;
-      const q=(g100("g100Search").value||"").trim().toLowerCase(); const cat=g100("g100Category").value;
-      const list=GEDR100_FEATURES.filter(f=>(cat==="all"||f.category===cat)&&(!q||(f.name+" "+f.description+" "+f.category).toLowerCase().includes(q)));
-      grid.innerHTML=list.map(f=>`<article class="g100-card"><div class="g100-icon">${f.icon}</div><span class="g100-tag">${f.category}</span><h3>${f.name}</h3><p>${f.description}</p><button type="button" class="btn btn-outline-gold btn-sm" data-g100-open="${f.id}">فتح الإضافة ←</button></article>`).join("")||'<div class="panel">لا توجد إضافات مطابقة لبحثك.</div>';
-      grid.querySelectorAll("[data-g100-open]").forEach(b=>b.addEventListener("click",()=>g100OpenFeature(Number(b.dataset.g100Open))));
-    }
-    function g100OpenFeature(id){
-      const f=GEDR100_FEATURES.find(x=>x.id===id); if(!f)return; g100ActiveFeature=f; g100LastOutput="";
-      g100("g100ModalTitle").textContent=f.icon+" "+f.name; g100("g100ModalDesc").textContent=f.description;
-      const fields=g100("g100FormFields");
-      const input=(id,label,ph="")=>`<label class="field-label" for="${id}">${label}</label><input id="${id}" placeholder="${ph}" />`;
-      const area=(id,label,ph="")=>`<label class="field-label" for="${id}">${label}</label><textarea id="${id}" rows="4" placeholder="${ph}"></textarea>`;
-      let html="";
-      if(f.kind==="calc") html=input("g100A","القيمة الأولى","مثال: 120")+input("g100B","القيمة الثانية","مثال: 8")+`<select id="g100Op"><option value="sum">جمع</option><option value="sub">طرح</option><option value="mul">ضرب</option><option value="div">قسمة</option><option value="percent">نسبة الأول من الثاني %</option><option value="avg">متوسط القيمتين</option></select>`;
-      else if(f.kind==="random") html=area("g100Text","أدخل الخيارات (كل خيار في سطر أو افصل بينها بفاصلة)","لاعب 1\nلاعب 2\nلاعب 3");
-      else if(f.kind==="compare") html=input("g100A","العنصر الأول","الاسم أو النتيجة الأولى")+input("g100B","العنصر الثاني","الاسم أو النتيجة الثانية");
-      else if(f.kind==="timer") html=input("g100A","مدة المؤقت بالدقائق","25");
-      else if(f.kind==="checklist") html=area("g100Text","العناصر المطلوبة (كل عنصر في سطر)","المهمة الأولى\nالمهمة الثانية\nالمهمة الثالثة");
-      else if(f.kind==="planner") html=input("g100A","العنوان","عنوان الخطة")+input("g100Date","التاريخ","YYYY-MM-DD")+area("g100Text","التفاصيل","اكتب التفاصيل والخطوات...");
-      else if(f.kind==="tracker") html=input("g100A","العنوان أو الاسم","عنوان السجل")+area("g100Text","التفاصيل أو الملاحظة","اكتب التفاصيل...");
-      else if(f.kind==="template") html=input("g100A","العنوان","عنوان المحتوى")+area("g100Text","المحتوى","اكتب التفاصيل...");
-      else if(f.kind==="generator") html=input("g100A","الاسم أو الموضوع","اكتب الاسم أو الموضوع")+area("g100Text","تفاصيل إضافية (اختياري)","أضف معلومات تساعد في صياغة النتيجة...");
-      else html=area("g100Text","النص أو الملاحظة","اكتب هنا...");
-      fields.innerHTML=html; g100("g100Result").textContent="املأ الحقول ثم اضغط تنفيذ."; g100("g100Modal").classList.remove("hidden");
-    }
-    function g100RunFeature(){
-      if(!g100ActiveFeature)return; const f=g100ActiveFeature; const val=id=>(g100(id)?.value||"").trim(); let out="";
-      const a=val("g100A"), b=val("g100B"), t=val("g100Text");
-      if(f.kind==="calc") { const x=Number(a),y=Number(b),op=val("g100Op"); if(!a||!b||!Number.isFinite(x)||!Number.isFinite(y)){out="أدخل رقمين صحيحين.";} else {let n=op==="sum"?x+y:op==="sub"?x-y:op==="mul"?x*y:op==="div"?(y===0?NaN:x/y):op==="percent"?(y===0?NaN:x/y*100):(x+y)/2;out=Number.isFinite(n)?`النتيجة: ${Number(n.toFixed(3))}${op==="percent"?"%":""}`:"لا يمكن القسمة على صفر.";} }
-      else if(f.kind==="random"){const arr=t.split(/[\n,،]+/).map(x=>x.trim()).filter(Boolean);out=arr.length?`🎲 الاختيار: ${arr[Math.floor(Math.random()*arr.length)]}`:"أدخل خيارين أو أكثر.";}
-      else if(f.kind==="compare"){out=`المقارنة\n① ${a||"—"}\n② ${b||"—"}\n\n${a&&b?(a===b?"العنصران متطابقان نصياً.":"تم تجهيز العنصرين للمراجعة جنباً إلى جنب."):"أدخل العنصرين لإكمال المقارنة."}`;}
-      else if(f.kind==="timer"){const mins=Math.max(1,Math.min(180,Number(a)||0)); if(!mins){out="أدخل مدة بالدقائق.";} else {if(g100TimerHandle)clearInterval(g100TimerHandle);let sec=mins*60;out=`بدأ مؤقت ${mins} دقيقة.`;g100("g100Result").textContent=out;g100TimerHandle=setInterval(()=>{sec--;g100("g100Result").textContent=`الوقت المتبقي: ${String(Math.floor(sec/60)).padStart(2,"0")}:${String(sec%60).padStart(2,"0")}`;if(sec<=0){clearInterval(g100TimerHandle);g100TimerHandle=null;g100("g100Result").textContent="⏰ انتهى الوقت!";if(typeof showToast==="function")showToast("انتهى المؤقت");}},1000);return;}}
-      else if(f.kind==="checklist"){const arr=t.split(/\n+/).map(x=>x.trim()).filter(Boolean);out=arr.length?`قائمة تحقق — ${arr.length} عناصر\n`+arr.map((x,i)=>`□ ${i+1}. ${x}`).join("\n"):"أدخل عناصر القائمة، كل عنصر في سطر.";}
-      else if(f.kind==="planner"){out=`خطة: ${a||"بدون عنوان"}\nالتاريخ: ${val("g100Date")||"غير محدد"}\n\n${t||"لا توجد تفاصيل إضافية."}`;}
-      else if(f.kind==="tracker"){out=`سجل: ${a||"بدون عنوان"}\nالتاريخ: ${new Date().toLocaleString()}\n\n${t||"تم إنشاء سجل جديد."}`;}
-      else if(f.kind==="template"){out=`【${a||f.name}】\n${t||"أضف المحتوى هنا."}\n\nGEDR CLAN`;}
-      else if(f.kind==="generator"){out=`✦ ${f.name}\n${a||"GEDR CLAN"}\n${t}\n\nتم الإنشاء بواسطة مركز GEDR 100.`;}
-      else {out=t||"اكتب محتوى أولاً.";}
-      g100LastOutput=out;g100("g100Result").textContent=out;
-    }
-    function g100SaveRecord(){if(!g100ActiveFeature||!g100LastOutput){if(typeof showToast==="function")showToast("نفّذ الأداة أولاً");return;}const d=g100Read();d[g100ActiveFeature.id]=Array.isArray(d[g100ActiveFeature.id])?d[g100ActiveFeature.id]:[];d[g100ActiveFeature.id].unshift({output:g100LastOutput,createdAt:new Date().toISOString()});g100Write(d);if(typeof showToast==="function")showToast("تم حفظ السجل على هذا الجهاز");}
-    g100("g100Close").addEventListener("click",()=>{g100("g100Modal").classList.add("hidden");if(g100TimerHandle){clearInterval(g100TimerHandle);g100TimerHandle=null;}});
-    g100("g100Modal").addEventListener("click",e=>{if(e.target===g100("g100Modal"))g100("g100Close").click();});
-    g100("g100Run").addEventListener("click",g100RunFeature);g100("g100Save").addEventListener("click",g100SaveRecord);
-    g100("g100Copy").addEventListener("click",async()=>{if(!g100LastOutput)return;if(navigator.clipboard?.writeText){try{await navigator.clipboard.writeText(g100LastOutput);if(typeof showToast==="function")showToast("تم نسخ النتيجة");}catch{g100("g100Result").textContent+="\n\n(تعذر النسخ تلقائياً؛ اضغط مطولاً لنسخ النص)";}}else{g100("g100Result").textContent+="\n\n(اضغط مطولاً لنسخ النص)";}});
-    g100("g100Search").addEventListener("input",g100Render);g100("g100Category").addEventListener("change",g100Render);
-    const catSelect=g100("g100Category");[...new Set(GEDR100_FEATURES.map(f=>f.category))].forEach(c=>{const o=document.createElement("option");o.value=c;o.textContent=c;catSelect.appendChild(o);});
-    window.addEventListener("gedr100:open",()=>{g100("g100OwnerPanel").classList.toggle("hidden",!isAdmin);g100Render();g100UpdateCount();});
-    g100("g100ExportBtn").addEventListener("click",()=>{if(!isAdmin)return;const blob=new Blob([JSON.stringify(g100Read(),null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="GEDR-100-backup.json";a.click();URL.revokeObjectURL(url);});
-    g100("g100ClearBtn").addEventListener("click",()=>{if(!isAdmin)return;if(confirm("هل تريد مسح سجلات مركز GEDR 100 المحلية من هذا الجهاز فقط؟")){localStorage.removeItem(g100StoreKey);g100UpdateCount();if(typeof showToast==="function")showToast("تم مسح سجلات المركز المحلية");}});
-    g100("g100SecurityBtn").addEventListener("click",()=>{if(!isAdmin)return;openPage("securityPage");});
-    g100UpdateCount();
 
     renderReminders();
   </script>
