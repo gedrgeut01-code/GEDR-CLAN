@@ -1707,6 +1707,25 @@
       100% { transform: translateX(-50%); }
     }
 
+  
+    /* إخفاء شريط ترجمة جوجل بالكامل */
+    .goog-te-banner-frame,
+    .goog-te-banner-frame.skiptranslate,
+    #goog-gt-tt,
+    .goog-te-balloon-frame,
+    .skiptranslate > iframe.goog-te-menu-frame,
+    body > .skiptranslate {
+      display: none !important;
+      visibility: hidden !important;
+      height: 0 !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+    html, body {
+      top: 0 !important;
+      position: static !important;
+    }
+
   </style>
 </head>
 <body>
@@ -3277,15 +3296,7 @@
         } catch (e) {}
       };
 
-      try {
-        var gt = document.createElement('script');
-        gt.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
-        gt.async = true;
-        gt.onerror = function () {
-          applySafeLanguageState(saved);
-        };
-        document.head.appendChild(gt);
-      } catch (e) {}
+      
     })();
   </script>
 
@@ -3728,14 +3739,6 @@
     document.getElementById("closeAccountDrawer").addEventListener("click", closeAccountDrawer);
     accountDrawerBackdrop.addEventListener("click", (event) => { if (event.target === accountDrawerBackdrop) closeAccountDrawer(); });
     document.getElementById("openAppearanceBtn").addEventListener("click", () => { closeAccountDrawer(); openPage("appearancePage"); });
-            } catch {}
-          }, 900);
-        }
-      } catch {}
-      if (typeof syncUIState === "function") {
-        syncUIState();
-      }
-    }
     [openProfileHubBtn, changeNameBtn, openFeedbackBtn, logoutBtn].forEach((button) => button.addEventListener("click", closeAccountDrawer));
 
     // الملف الشخصي والإنجازات (1-15)
@@ -5840,6 +5843,52 @@
       } else {
         renderArabFlagsRibbon();
       }
+    })();
+  </script>
+
+
+  <script>
+    (function () {
+      function cleanGoogleTranslateBar() {
+        try {
+          var frames = document.querySelectorAll('iframe.goog-te-banner-frame, .goog-te-banner-frame, #goog-gt-tt, .goog-te-balloon-frame');
+          for (var i = 0; i < frames.length; i++) {
+            frames[i].style.setProperty('display', 'none', 'important');
+            frames[i].style.setProperty('visibility', 'hidden', 'important');
+            frames[i].style.setProperty('height', '0', 'important');
+          }
+          if (document.body && document.body.style.top && document.body.style.top !== '0px') {
+            document.body.style.setProperty('top', '0px', 'important');
+          }
+          if (document.documentElement && document.documentElement.style.top && document.documentElement.style.top !== '0px') {
+            document.documentElement.style.setProperty('top', '0px', 'important');
+          }
+        } catch (e) {}
+      }
+
+      cleanGoogleTranslateBar();
+      setInterval(cleanGoogleTranslateBar, 500);
+
+      // Defensive fallback for guest login if module hasn't handled it
+      document.addEventListener('click', function (ev) {
+        var guestBtn = ev.target && ev.target.closest ? ev.target.closest('#guestLoginBtn') : null;
+        if (!guestBtn) return;
+        setTimeout(function () {
+          try {
+            var appView = document.getElementById('appView');
+            var loginView = document.getElementById('loginView');
+            var splash = document.getElementById('bootSplash');
+            if (splash) splash.classList.add('hidden');
+            if (loginView && appView && appView.classList.contains('hidden')) {
+              localStorage.setItem('gedr_guest_mode', '1');
+              loginView.classList.add('hidden');
+              appView.classList.remove('hidden');
+              var uName = document.getElementById('userDisplayName');
+              if (uName) uName.textContent = 'المتابعة كزائر';
+            }
+          } catch (err) {}
+        }, 120);
+      }, true);
     })();
   </script>
 
