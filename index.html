@@ -3148,26 +3148,74 @@
 
   <script>
     (function () {
+      var saved = 'ar';
       try {
-        var saved = localStorage.getItem('gedr_site_language') || 'ar';
-        document.documentElement.lang = saved;
-        document.documentElement.dir = saved === 'en' ? 'ltr' : 'rtl';
-        if (saved === 'en') document.documentElement.classList.add('translated-en');
-        document.cookie = 'googtrans=' + (saved === 'en' ? '/ar/en' : '/ar/ar') + ';path=/';
-      } catch (e) {}
+        saved = localStorage.getItem('gedr_site_language') || 'ar';
+      } catch (e) {
+        saved = 'ar';
+      }
+
+      function applySafeLanguageState(lang) {
+        var target = lang === 'en' ? 'en' : 'ar';
+        try {
+          document.documentElement.lang = target;
+          document.documentElement.dir = target === 'en' ? 'ltr' : 'rtl';
+          if (document.body) {
+            document.body.dir = target === 'en' ? 'ltr' : 'rtl';
+          }
+          document.documentElement.classList.toggle('translated-en', target === 'en');
+          document.cookie = 'googtrans=' + (target === 'en' ? '/ar/en' : '/ar/ar') + ';path=/';
+        } catch (err) {}
+      }
+
+      applySafeLanguageState(saved);
+
+      // Watchdog: if the page is stuck on bootSplash or hidden for > 2500ms while on English, force reveal cleanly
+      setTimeout(function () {
+        try {
+          applySafeLanguageState(saved);
+          var splash = document.getElementById('bootSplash');
+          if (splash) splash.classList.add('hidden');
+          var appView = document.getElementById('appView');
+          var loginView = document.getElementById('loginView');
+          var maintView = document.getElementById('maintenanceView');
+          var maintHidden = !maintView || maintView.classList.contains('hidden');
+          if (maintHidden && appView && loginView && appView.classList.contains('hidden') && loginView.classList.contains('hidden')) {
+            loginView.classList.remove('hidden');
+          }
+        } catch (e) {}
+      }, 2500);
+
       window.googleTranslateElementInit = function () {
-        if (!window.google || !google.translate) return;
-        new google.translate.TranslateElement({pageLanguage:'ar', includedLanguages:'ar,en', autoDisplay:false}, 'google_translate_element');
-        var saved = localStorage.getItem('gedr_site_language') || 'ar';
-        if (saved === 'en') setTimeout(function () {
-          var select = document.querySelector('.goog-te-combo');
-          if (select) { select.value = 'en'; select.dispatchEvent(new Event('change')); }
-        }, 700);
+        try {
+          if (!window.google || !google.translate || !google.translate.TranslateElement) return;
+          new google.translate.TranslateElement(
+            { pageLanguage: 'ar', includedLanguages: 'ar,en', autoDisplay: false },
+            'google_translate_element'
+          );
+          if (saved === 'en') {
+            setTimeout(function () {
+              try {
+                var select = document.querySelector('.goog-te-combo');
+                if (select && select.value !== 'en') {
+                  select.value = 'en';
+                  select.dispatchEvent(new Event('change'));
+                }
+              } catch (e) {}
+            }, 800);
+          }
+        } catch (e) {}
       };
-      var gt = document.createElement('script');
-      gt.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
-      gt.async = true;
-      document.head.appendChild(gt);
+
+      try {
+        var gt = document.createElement('script');
+        gt.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+        gt.async = true;
+        gt.onerror = function () {
+          applySafeLanguageState(saved);
+        };
+        document.head.appendChild(gt);
+      } catch (e) {}
     })();
   </script>
 
@@ -3613,22 +3661,32 @@
     const languageToggleBtn = document.getElementById("languageToggleBtn");
     function applySiteLanguage(language) {
       const lang = language === "en" ? "en" : "ar";
-      localStorage.setItem("gedr_site_language", lang);
+      try { localStorage.setItem("gedr_site_language", lang); } catch {}
       document.documentElement.lang = lang;
       document.documentElement.dir = lang === "en" ? "ltr" : "rtl";
+      if (document.body) document.body.dir = lang === "en" ? "ltr" : "rtl";
       document.documentElement.classList.toggle("translated-en", lang === "en");
       document.cookie = "googtrans=" + (lang === "en" ? "/ar/en" : "/ar/ar") + ";path=/";
       languageToggleBtn.textContent = lang === "en" ? "🌐 العربية" : "🌐 English";
-      const translateSelect = document.querySelector(".goog-te-combo");
-      if (translateSelect) {
-        translateSelect.value = lang === "en" ? "en" : "ar";
-        translateSelect.dispatchEvent(new Event("change"));
-      } else {
-        showToast(lang === "en" ? "Translation service is loading. Try again in a moment." : "جاري تجهيز خدمة الترجمة، حاول بعد لحظة");
-        setTimeout(() => {
-          const retrySelect = document.querySelector(".goog-te-combo");
-          if (retrySelect) { retrySelect.value = lang === "en" ? "en" : "ar"; retrySelect.dispatchEvent(new Event("change")); }
-        }, 1200);
+      try {
+        const translateSelect = document.querySelector(".goog-te-combo");
+        if (translateSelect) {
+          translateSelect.value = lang === "en" ? "en" : "ar";
+          translateSelect.dispatchEvent(new Event("change"));
+        } else {
+          setTimeout(() => {
+            try {
+              const retrySelect = document.querySelector(".goog-te-combo");
+              if (retrySelect) {
+                retrySelect.value = lang === "en" ? "en" : "ar";
+                retrySelect.dispatchEvent(new Event("change"));
+              }
+            } catch {}
+          }, 900);
+        }
+      } catch {}
+      if (typeof syncUIState === "function") {
+        syncUIState();
       }
     }
     languageToggleBtn.addEventListener("click", () => applySiteLanguage((localStorage.getItem("gedr_site_language") || "ar") === "ar" ? "en" : "ar"));
