@@ -1640,6 +1640,21 @@
       background-color: transparent !important;
       box-shadow: none !important;
     }
+  
+    .login-screen, .login-glass-card, .login-actions, .btn, .btn span, .brand-title, .brand-sub, .login-live-stats, .avatar-orbit-stage {
+      -webkit-user-select: none !important;
+      user-select: none !important;
+      -webkit-touch-callout: none !important;
+      -webkit-tap-highlight-color: rgba(245, 203, 76, 0.25) !important;
+      touch-action: manipulation !important;
+    }
+    .login-actions .btn {
+      position: relative;
+      z-index: 5;
+      pointer-events: auto !important;
+      cursor: pointer !important;
+    }
+
   </style>
 </head>
 <body>
@@ -5680,5 +5695,46 @@
       setInterval(hideGtPopups, 400);
     })();
   </script>
+
+  <script>
+    (function () {
+      function bindLoginButtonsSafely() {
+        var gBtn = document.getElementById('googleLoginBtn');
+        var qBtn = document.getElementById('guestLoginBtn');
+
+        function preventSelectionOnDown(e) {
+          try {
+            if (window.getSelection) {
+              var sel = window.getSelection();
+              if (sel && sel.removeAllRanges) sel.removeAllRanges();
+            }
+          } catch (err) {}
+        }
+
+        [gBtn, qBtn].forEach(function (btn) {
+          if (!btn) return;
+          btn.setAttribute('translate', 'no');
+          btn.classList.add('notranslate');
+          btn.addEventListener('pointerdown', preventSelectionOnDown, { passive: true });
+          btn.addEventListener('touchstart', preventSelectionOnDown, { passive: true });
+          btn.addEventListener('mousedown', preventSelectionOnDown, { passive: true });
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bindLoginButtonsSafely);
+      } else {
+        bindLoginButtonsSafely();
+      }
+
+      var mo = new MutationObserver(function () {
+        bindLoginButtonsSafely();
+      });
+      if (document.documentElement) {
+        mo.observe(document.documentElement, { childList: true, subtree: true });
+      }
+    })();
+  </script>
+
 </body>
 </html>
