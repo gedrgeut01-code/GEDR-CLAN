@@ -1629,7 +1629,18 @@
     @media (max-width: 420px) { .account-drawer { width:50vw; min-width:0; padding:16px 12px 24px; } }
 
   
-</style>
+
+    .goog-tooltip, .goog-tooltip:hover, .goog-te-balloon-frame, .goog-te-gadget-icon {
+      display: none !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+    .goog-text-highlight {
+      background-color: transparent !important;
+      box-shadow: none !important;
+    }
+  </style>
 </head>
 <body>
   <div id="networkBanner" class="network-banner hidden">⚠️ انقطع الاتصال بالإنترنت أو ضعفت الشبكة — يتم إعادة المحاولة تلقائياً.</div>
@@ -1775,14 +1786,7 @@
           <div id="drawerAccountEmail" class="drawer-account-email">وضع التصفح</div>
           <div id="drawerAccountRole" class="role-chip" style="display:inline-block; margin-top:8px;">زائر</div>
         </div>
-        <div class="drawer-profile-details">
-          <div class="drawer-detail-card"><div class="drawer-detail-label">الرتبة</div><span id="userRoleChip" class="role-chip">زائر</span></div>
-          <div class="drawer-detail-card"><div class="drawer-detail-label">حالة النشاط</div><span id="userActivityChip" class="activity-chip">⚡ متاح للعب</span></div>
-          <div class="drawer-detail-card"><div class="drawer-detail-label">الشارات والإنجازات</div><div id="userBadgesStrip" class="drawer-badges"></div></div>
-          <div class="drawer-detail-card"><div class="drawer-detail-label">إحصائيات البوابة</div><div class="drawer-stats-row"><span class="presence-pill online"><span class="dot-green"></span><span id="onlineUsersCount">0</span> متصل</span><span class="presence-pill total"><span class="dot-red"></span><span id="totalRegisteredCount">0</span> مسجل</span></div></div>
-          <div class="drawer-detail-card drawer-copy-actions"><div class="drawer-detail-label">اختصاراتك</div><button id="quickCopyClanTagBtn" type="button" class="btn btn-outline-gold btn-sm hidden">✨ نسخ اسم الكلان</button><button id="quickCopyUidBtn" type="button" class="btn btn-outline-gold btn-sm hidden">🆔 نسخ UID</button></div>
-        </div>
-        <div class="drawer-actions">
+                <div class="drawer-actions">
           <div class="drawer-section-label">الحساب والعضوية</div>
           <button id="openProfileHubBtn" class="btn btn-outline-gold btn-sm hidden" type="button">🎖️ ملفي وإنجازاتي</button>
           <button id="changeNameBtn" class="btn btn-dark btn-sm hidden" type="button">✏️ تغيير الاسم</button>
@@ -1793,7 +1797,7 @@
           <div class="drawer-section-label">التخصيص</div>
           <button id="openAppearanceBtn" class="btn btn-dark btn-sm" type="button">🎨 المظهر والإعدادات</button>
           <div class="drawer-section-label">اللغة</div>
-          <button id="languageToggleBtn" class="btn btn-dark btn-sm" type="button">🌐 English</button>
+          <button id="languageToggleBtn" class="btn btn-dark btn-sm notranslate" translate="no" type="button">🌐 English</button>
           <div id="google_translate_element" aria-hidden="true"></div>
         </div>
       </aside>
@@ -5598,6 +5602,25 @@
 
 
     renderReminders();
+  </script>
+
+  <script>
+    (function () {
+      function hideGtPopups() {
+        var nodes = document.querySelectorAll('.goog-tooltip, .goog-te-balloon-frame, #goog-gt-tt');
+        for (var i = 0; i < nodes.length; i++) {
+          nodes[i].style.setProperty('display', 'none', 'important');
+          nodes[i].style.setProperty('visibility', 'hidden', 'important');
+          nodes[i].style.setProperty('opacity', '0', 'important');
+        }
+      }
+      hideGtPopups();
+      var obs = new MutationObserver(hideGtPopups);
+      if (document.documentElement) {
+        obs.observe(document.documentElement, { childList: true, subtree: true });
+      }
+      setInterval(hideGtPopups, 400);
+    })();
   </script>
 </body>
 </html>
