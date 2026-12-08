@@ -4945,24 +4945,11 @@
       }
     }
 
-    function shouldUseRedirectLogin() {
-      const ua = navigator.userAgent || "";
-      const isMobile = /Android|iPhone|iPad|iPod/i.test(ua);
-      const isEmbedded = /Instagram|FBAN|FBAV|TikTok|Line|Snapchat|WhatsApp/i.test(ua);
-      return isMobile || isEmbedded;
-    }
-
     async function handleGoogleSignIn() {
       clearError();
       googleLoginBtn.disabled = true;
 
       try {
-        // على الهواتف والمتصفحات المدمجة نستخدم التحويل الكامل بدلاً من النافذة المنبثقة.
-        if (shouldUseRedirectLogin()) {
-          await signInWithRedirect(auth, provider);
-          return;
-        }
-
         const cred = await signInWithPopup(auth, provider);
         if (cred?.user) {
           const banInfo = await checkBanDirectFromServer(cred.user);
@@ -4974,19 +4961,19 @@
         }
       } catch (err) {
         const code = err?.code || "auth/unknown";
-        if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment") {
+        if (code === "auth/popup-blocked") {
           try {
             await signInWithRedirect(auth, provider);
             return;
           } catch (redirectErr) {
-            showError("تعذر فتح تسجيل الدخول عبر Google. افتح الموقع في Chrome وحاول مجدداً (" + (redirectErr?.code || code) + ").");
+            showError("تعذر فتح نافذة تسجيل الدخول. افتح الرابط في Chrome وحاول مجدداً (" + (redirectErr?.code || code) + ").");
           }
         } else if (code === "auth/unauthorized-domain") {
           showError("رابط الموقع غير مصرح به في Firebase. أضف gedrgeut01-code.github.io إلى Authorized domains.");
         } else if (code === "auth/popup-closed-by-user") {
           showError("أُغلقت نافذة Google قبل اكتمال تسجيل الدخول. اضغط تسجيل الدخول مجدداً، أو افتح الموقع في Chrome.");
         } else {
-          showError("لا يمكنك تسجيل الدخول الآن. رمز الخطأ: " + code);
+          showError("تعذر تسجيل الدخول (" + code + ").");
         }
       } finally {
         googleLoginBtn.disabled = false;
