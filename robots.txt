@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://gedrgeut01-code.github.io/GEDR-CLAN/sitemap.xml
