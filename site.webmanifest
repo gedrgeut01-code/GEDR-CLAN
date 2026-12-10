@@ -1,12 +1,11 @@
 {
   "name": "GEDR CLAN - الموقع الرسمي",
   "short_name": "GEDR CLAN",
-  "start_url": "./",
+  "description": "الصفحة الرسمية لكلان الألعاب GEDR CLAN لمتابعة الأخبار والبطولات والفعاليات.",
+  "start_url": "/",
   "display": "standalone",
-  "background_color": "#060609",
-  "theme_color": "#060609",
-  "dir": "rtl",
-  "lang": "ar",
+  "background_color": "#000000",
+  "theme_color": "#000000",
   "icons": [
     {
       "src": "logo-192.png",
