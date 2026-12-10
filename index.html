@@ -3706,13 +3706,13 @@
       copyTextSafely(document.getElementById("decoratedNameOutput").textContent, "تم نسخ الاسم المزخرف");
     });
 
-    quickCopyClanTagBtn.addEventListener("click", () => {
+    quickCopyClanTagBtn?.addEventListener("click", () => {
       if (!currentUser) return;
       const baseName = getCustomNickname(currentUser.uid) || currentUser.displayName || "GEDR";
       copyTextSafely(formatClanTag(baseName), "تم نسخ اسمك بزخرفة الكلان");
     });
 
-    quickCopyUidBtn.addEventListener("click", () => {
+    quickCopyUidBtn?.addEventListener("click", () => {
       if (!currentUser) return;
       const savedUid = localStorage.getItem("gedr_quick_uid_" + currentUser.uid) || "";
       if (!savedUid) { showToast("احفظ UID في صفحة ملفي وإنجازاتي أولاً"); return; }
@@ -3842,7 +3842,7 @@
         `<div style="font-size:0.84rem; font-weight:800; color:#d4d6e2; margin-bottom:6px;">أوسمتك:</div>` +
         badges.map((b) => `<span class="badge-pill-tag">${b}</span>`).join("");
 
-      userBadgesStrip.innerHTML = badges.slice(0, 3).map((b) => `<span class="badge-pill-tag">${b}</span>`).join("");
+      if (userBadgesStrip) userBadgesStrip.innerHTML = badges.slice(0, 3).map((b) => `<span class="badge-pill-tag">${b}</span>`).join("");
 
       document.getElementById("playerCardPreview").innerHTML = `
         <div style="width:100%;">
@@ -4060,13 +4060,16 @@
         return now - lastSeenMs <= ONLINE_TIMEOUT_MS;
       }).length;
 
-      onlineUsersCountEl.textContent = String(activeOnline);
-      totalRegisteredCountEl.textContent = String(totalUnique);
-      loginOnlineCountEl.textContent = String(activeOnline);
-      loginTotalCountEl.textContent = String(Math.max(0, totalUnique - activeOnline));
-      document.getElementById("secOnlineCount").textContent = String(activeOnline);
-      document.getElementById("secTotalUsersCount").textContent = String(totalUnique);
-      document.getElementById("secBannedCount").textContent = String(bannedUsersList.length);
+      if (onlineUsersCountEl) onlineUsersCountEl.textContent = String(activeOnline);
+      if (totalRegisteredCountEl) totalRegisteredCountEl.textContent = String(totalUnique);
+      if (loginOnlineCountEl) loginOnlineCountEl.textContent = String(activeOnline);
+      if (loginTotalCountEl) loginTotalCountEl.textContent = String(Math.max(0, totalUnique - activeOnline));
+      const secOnlineCount = document.getElementById("secOnlineCount");
+      const secTotalUsersCount = document.getElementById("secTotalUsersCount");
+      const secBannedCount = document.getElementById("secBannedCount");
+      if (secOnlineCount) secOnlineCount.textContent = String(activeOnline);
+      if (secTotalUsersCount) secTotalUsersCount.textContent = String(totalUnique);
+      if (secBannedCount) secBannedCount.textContent = String(bannedUsersList.length);
     }
 
     async function markUserOnline(user) {
@@ -5209,15 +5212,17 @@
           const frame = localStorage.getItem("gedr_frame_" + currentUser.uid) || "gold";
           const activity = localStorage.getItem("gedr_activity_" + currentUser.uid) || "⚡ متاح للعب";
           userDisplayName.textContent = savedName || currentUser.displayName || currentUser.email;
-          userRoleChip.textContent = isAdmin ? "👑 المطور" : "🛡️ عضو مسجل";
-          userActivityChip.textContent = activity;
-          userActivityChip.classList.remove("hidden");
+          if (userRoleChip) userRoleChip.textContent = isAdmin ? "👑 المطور" : "🛡️ عضو مسجل";
+          if (userActivityChip) {
+            userActivityChip.textContent = activity;
+            userActivityChip.classList.remove("hidden");
+          }
           userEmailSub.textContent = currentUser.email || "";
           userEmailSub.classList.remove("hidden");
           changeNameBtn.classList.remove("hidden");
           openProfileHubBtn.classList.remove("hidden");
-          quickCopyClanTagBtn.classList.remove("hidden");
-          quickCopyUidBtn.classList.remove("hidden");
+          quickCopyClanTagBtn?.classList.remove("hidden");
+          quickCopyUidBtn?.classList.remove("hidden");
           barAvatarFrame.className = "user-mini-avatar frame-" + frame;
           loginAvatarRing.className = "avatar-ring frame-" + frame;
 
@@ -5225,14 +5230,14 @@
           renderProfileHub();
         } else {
           userDisplayName.textContent = "المتابعة كزائر";
-          userRoleChip.textContent = "للتصفح فقط";
-          userActivityChip.classList.add("hidden");
+          if (userRoleChip) userRoleChip.textContent = "للتصفح فقط";
+          userActivityChip?.classList.add("hidden");
           userEmailSub.textContent = ""; userEmailSub.classList.add("hidden");
-          userBadgesStrip.innerHTML = "";
+          if (userBadgesStrip) userBadgesStrip.innerHTML = "";
           changeNameBtn.classList.add("hidden");
           openProfileHubBtn.classList.add("hidden");
-          quickCopyClanTagBtn.classList.add("hidden");
-          quickCopyUidBtn.classList.add("hidden");
+          quickCopyClanTagBtn?.classList.add("hidden");
+          quickCopyUidBtn?.classList.add("hidden");
         }
 
         openSecurityBtn.classList.toggle("hidden", !isAdmin);
