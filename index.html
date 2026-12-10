@@ -4054,6 +4054,40 @@
       return false;
     }
 
+    // أرقام العرض في واجهة الدخول: محاكاة محفوظة على هذا الجهاز فقط.
+    const PUBLIC_COUNTERS_KEY = "gedr_public_counters_v1";
+    function randomInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+    function loadPublicCounters() {
+      const now = Date.now();
+      let state;
+      try { state = JSON.parse(localStorage.getItem(PUBLIC_COUNTERS_KEY) || "null"); } catch {}
+      if (!state || !Number.isFinite(state.offline) || !Number.isFinite(state.online)) {
+        state = { offline: randomInt(10, 50), online: 0, nextOfflineAt: now + 86400000, nextOnlineAt: now + 60000 };
+      }
+      // زيادة رقم الزوار السابقين مرة كل 24 ساعة بمقدار عشوائي من 10 إلى 50.
+      let safety = 0;
+      while (now >= state.nextOfflineAt && safety++ < 10000) {
+        state.offline += randomInt(10, 50);
+        state.nextOfflineAt += 86400000;
+      }
+      // كل دقيقة: زيادة عشوائية من 1 إلى 20 ثم إنقاص من 1 إلى 5.
+      safety = 0;
+      while (now >= state.nextOnlineAt && safety++ < 10000) {
+        state.online = Math.max(0, state.online + randomInt(1, 20) - randomInt(1, 5));
+        state.nextOnlineAt += 60000;
+      }
+      try { localStorage.setItem(PUBLIC_COUNTERS_KEY, JSON.stringify(state)); } catch {}
+      return state;
+    }
+    let publicCounters = loadPublicCounters();
+    setInterval(() => {
+      publicCounters = loadPublicCounters();
+      if (loginOnlineCountEl) loginOnlineCountEl.textContent = String(publicCounters.online);
+      if (loginTotalCountEl) loginTotalCountEl.textContent = String(publicCounters.offline);
+    }, 1000);
+
     function updatePresenceCounters() {
       const now = Date.now();
       const totalUnique = registeredUsersSnapshot.length;
@@ -4065,8 +4099,8 @@
 
       if (onlineUsersCountEl) onlineUsersCountEl.textContent = String(activeOnline);
       if (totalRegisteredCountEl) totalRegisteredCountEl.textContent = String(totalUnique);
-      if (loginOnlineCountEl) loginOnlineCountEl.textContent = String(activeOnline);
-      if (loginTotalCountEl) loginTotalCountEl.textContent = String(Math.max(0, totalUnique - activeOnline));
+      if (loginOnlineCountEl) loginOnlineCountEl.textContent = String(publicCounters.online);
+      if (loginTotalCountEl) loginTotalCountEl.textContent = String(publicCounters.offline);
       const secOnlineCount = document.getElementById("secOnlineCount");
       const secTotalUsersCount = document.getElementById("secTotalUsersCount");
       const secBannedCount = document.getElementById("secBannedCount");
