@@ -4072,12 +4072,21 @@
         state.offline += randomInt(10, 50);
         state.nextOfflineAt += 86400000;
       }
-      // كل دقيقة: زيادة عشوائية من 1 إلى 20 ثم إنقاص من 1 إلى 5.
+      // سقف المتصلين يساوي نصف عدد الزوار السابقين تقريباً، ولا يساويه أبداً.
+      // مثال: 44 زائراً = حد أقصى 22 متصلاً.
+      const onlineLimit = Math.max(0, Math.min(state.offline - 1, Math.floor(state.offline * 0.5)));
+      state.online = Math.min(Math.max(0, state.online), onlineLimit);
+
+      // كل دقيقة: زيادة عشوائية من 1 إلى 20 ثم إنقاص من 1 إلى 5،
+      // مع احترام الحد الأقصى المرتبط بعدد الزوار.
       safety = 0;
       while (now >= state.nextOnlineAt && safety++ < 10000) {
-        state.online = Math.max(0, state.online + randomInt(1, 20) - randomInt(1, 5));
+        const change = randomInt(1, 20) - randomInt(1, 5);
+        state.online = Math.max(0, Math.min(onlineLimit, state.online + change));
         state.nextOnlineAt += 60000;
       }
+      // إعادة تطبيق السقف تحسباً لزيادة عدد الزوار أو بيانات قديمة محفوظة.
+      state.online = Math.min(state.online, onlineLimit);
       try { localStorage.setItem(PUBLIC_COUNTERS_KEY, JSON.stringify(state)); } catch {}
       return state;
     }
