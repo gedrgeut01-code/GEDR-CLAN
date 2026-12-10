@@ -9,8 +9,10 @@
   <meta name="description" content="GEDR CLAN — الصفحة الرسمية لكلان الألعاب. تابع آخر الأخبار والنتائج والبطولات والمسابقات والفعاليات، وتعرّف على أعضاء الكلان وروابطه الرسمية." />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="https://gedrgeut01-code.github.io/GEDR-CLAN/" />
-  <link rel="icon" type="image/png" href="https://gedrgeut01-code.github.io/GEDR-CLAN/IMG_20261112_133428_146.png" />
-  <link rel="apple-touch-icon" href="https://gedrgeut01-code.github.io/GEDR-CLAN/IMG_20261112_133428_146.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="logo-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="logo-512.png" />
+  <link rel="apple-touch-icon" href="logo-192.png" />
+  <link rel="manifest" href="site.webmanifest" />
   <title>GEDR CLAN - الموقع الرسمي</title>
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="ar_DZ" />
@@ -18,12 +20,14 @@
   <meta property="og:title" content="GEDR CLAN - الموقع الرسمي" />
   <meta property="og:description" content="البوابة الرسمية لكلان GEDR CLAN: الأخبار والنتائج والبطولات والمسابقات والفعاليات وروابط المجتمع." />
   <meta property="og:url" content="https://gedrgeut01-code.github.io/GEDR-CLAN/" />
-  <meta property="og:image" content="https://gedrgeut01-code.github.io/GEDR-CLAN/IMG_20261112_133428_146.png" />
+  <meta property="og:image" content="https://gedrgeut01-code.github.io/GEDR-CLAN/og-image.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="شعار GEDR CLAN الرسمي" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="GEDR CLAN - الموقع الرسمي" />
   <meta name="twitter:description" content="الأخبار والنتائج والبطولات والمسابقات والفعاليات الرسمية لكلان GEDR CLAN." />
-  <meta name="twitter:image" content="https://gedrgeut01-code.github.io/GEDR-CLAN/IMG_20261112_133428_146.png" />
+  <meta name="twitter:image" content="https://gedrgeut01-code.github.io/GEDR-CLAN/og-image.jpg" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -1836,7 +1840,7 @@
         <div id="loginAvatarRing" class="avatar-ring">
           <img
             id="clanAvatar"
-            src="https://gedrgeut01-code.github.io/GEDR-CLAN/IMG_20261112_133428_146.png"
+            src="logo-192.png"
             alt="شعار GEDR CLAN"
           />
         </div>
@@ -1928,7 +1932,7 @@
     <div class="user-bar">
       <div class="user-meta">
         <div id="barAvatarFrame" class="user-mini-avatar">
-          <img id="barAvatarImg" src="https://gedrgeut01-code.github.io/GEDR-CLAN/IMG_20261112_133428_146.png" alt="GEDR" />
+          <img id="barAvatarImg" src="logo-192.png" alt="GEDR" />
         </div>
         <div class="user-identity">
           <div class="user-name-row">
@@ -3411,14 +3415,15 @@
 
     const ADMIN_EMAIL = "gedrgeut01@gmail.com";
     const ADMIN_WHATSAPP = "213784697227";
-    const LOGO_IMAGE_FILE = "IMG_20261112_133428_146.png";
+    const LOGO_IMAGE_FILE = "logo-192.png";
     const DEVICE_BAN_FLAG = "gedr_device_gmail_banned";
 
     const LOGO_CANDIDATES = [
+      `./${LOGO_IMAGE_FILE}`,
       `https://gedrgeut01-code.github.io/GEDR-CLAN/${LOGO_IMAGE_FILE}`,
       `https://raw.githubusercontent.com/gedrgeut01-code/GEDR-CLAN/main/${LOGO_IMAGE_FILE}`,
-      `./${LOGO_IMAGE_FILE}`,
-      `https://gedrgeut01-code.github.io/${LOGO_IMAGE_FILE}`
+      `./logo-512.png`,
+      `https://gedrgeut01-code.github.io/GEDR-CLAN/IMG_20261112_133428_146.png`
     ];
 
     const clanAvatar = document.getElementById("clanAvatar");
@@ -4132,8 +4137,11 @@
           lastSeen: serverTimestamp(),
           lastSeenClient: Date.now()
         }, { merge: true });
-      } catch {
-        if ((user.email || "").toLowerCase() !== ADMIN_EMAIL.toLowerCase()) await kickBannedUser(user);
+      } catch (err) {
+        if (err && err.code === "permission-denied" && (user.email || "").toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
+          const recheck = await checkBanDirectFromServer(user);
+          if (recheck) await kickBannedUser(user, recheck);
+        }
       }
     }
 
