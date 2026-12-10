@@ -1,0 +1,20 @@
+{
+  "name": "GEDR CLAN - الموقع الرسمي",
+  "short_name": "GEDR CLAN",
+  "description": "الموقع الرسمي لكلان GEDR CLAN.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/GEDR-CLAN/",
+  "scope": "/GEDR-CLAN/",
+  "display": "standalone",
+  "background_color": "#0b0b0f",
+  "theme_color": "#0b0b0f",
+  "icons": [
+    {
+      "src": "https://gedrgeut01-code.github.io/GEDR-CLAN/IMG_20261112_133428_146.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
