@@ -1,0 +1,193 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function userEmailLower() {
+      return signedIn() && request.auth.token.email != null
+        ? request.auth.token.email.lower()
+        : "";
+    }
+
+    function isAdmin() {
+      return signedIn() && userEmailLower() == "gedrgeut01@gmail.com";
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function notBanned() {
+      return !signedIn() || (
+        !exists(/databases/$(database)/documents/banned_users/$(request.auth.uid)) &&
+        !(
+          userEmailLower() != "" &&
+          exists(/databases/$(database)/documents/banned_users/$(userEmailLower()))
+        )
+      );
+    }
+
+    function validUserFields() {
+      return request.resource.data.keys().hasOnly([
+        "uid", "email", "displayName",
+        "online", "lastSeen", "lastSeenClient"
+      ]);
+    }
+
+    // بيانات الأعضاء والحضور
+    match /registered_users/{uid} {
+      allow read: if signedIn();
+      allow create, update: if isOwner(uid)
+        && notBanned()
+        && validUserFields();
+      allow delete: if isAdmin();
+    }
+
+    // الحظر
+    match /banned_users/{banId} {
+      allow get: if isAdmin()
+        || (signedIn() && (
+          banId == request.auth.uid ||
+          (userEmailLower() != "" && banId == userEmailLower())
+        ));
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // إعدادات الموقع والبيانات العامة
+    match /clan_data/{documentId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // المتصدرون
+    match /leaderboards/{documentId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // الأخبار والتفاعلات
+    match /news/{documentId} {
+      allow read: if true;
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (
+        signedIn()
+        && notBanned()
+        && request.resource.data.diff(resource.data)
+          .affectedKeys()
+          .hasOnly(["likesCount", "funnyCount", "fireCount"])
+      );
+    }
+
+    // التصويتات
+    match /polls/{documentId} {
+      allow read: if true;
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (
+        signedIn()
+        && notBanned()
+        && request.resource.data.diff(resource.data)
+          .affectedKeys()
+          .hasOnly(["options"])
+      );
+    }
+
+    // البطولات، المواجهات، البدلاء، والتقييمات
+    match /tournaments/{documentId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /bracket_matches/{documentId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /tournament_substitutes/{documentId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /match_performances/{documentId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // الإنجازات وطاقم الإدارة
+    match /achievements/{documentId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /clan_staff/{documentId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // طلبات المسابقات
+    match /contest_registrations/{documentId} {
+      allow read: if isAdmin();
+      allow create: if signedIn()
+        && notBanned()
+        && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+
+    // طلبات اختبار الكلان
+    match /clan_tryouts/{documentId} {
+      allow read: if isAdmin();
+      allow create: if signedIn() && notBanned();
+      allow update, delete: if isAdmin();
+    }
+
+    // الاقتراحات والبلاغات
+    match /event_ideas/{documentId} {
+      allow read: if isAdmin();
+      allow create: if signedIn() && notBanned();
+      allow update, delete: if isAdmin();
+    }
+
+    match /bug_reports/{documentId} {
+      allow read: if isAdmin();
+      allow create: if signedIn() && notBanned();
+      allow update, delete: if isAdmin();
+    }
+
+    // سجل عمليات الإدارة
+    match /audit_logs/{documentId} {
+      allow read, write: if isAdmin();
+    }
+
+    // أكواد الاسترداد (تعمل مباشرة عبر Firestore على الخطة المجانية بدون Cloud Functions)
+    match /redeem_codes/{codeId} {
+      allow get: if isAdmin() || (signedIn() && notBanned());
+      allow list: if isAdmin();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (
+        signedIn()
+        && notBanned()
+        && resource.data.status == "active"
+        && (resource.data.limit == 0 || resource.data.used < resource.data.limit)
+        && !(request.auth.uid in resource.data.usedBy)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["used", "usedBy", "status"])
+        && request.resource.data.used == resource.data.used + 1
+        && request.resource.data.usedBy.hasAll(resource.data.usedBy)
+        && request.resource.data.usedBy.size() == resource.data.usedBy.size() + 1
+        && request.auth.uid in request.resource.data.usedBy
+        && (
+          (resource.data.limit > 0 && request.resource.data.used >= resource.data.limit && request.resource.data.status == "exhausted")
+          || ((resource.data.limit == 0 || request.resource.data.used < resource.data.limit) && request.resource.data.status == "active")
+        )
+      );
+    }
+
+    // منع أي وصول إلى مجموعات غير معرّفة
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
