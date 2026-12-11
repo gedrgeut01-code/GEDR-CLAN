@@ -1,0 +1,12 @@
+تعليمات التحديث السريع لموقع GEDR CLAN (الخطة المجانية Spark بدون Cloud Functions)
+
+1) في GitHub:
+   - ارفع ملف index.html المرفق مكان ملف index.html الحالي في المستودع.
+   - يمكنك حذف ملفات index.js و package.json و README-AR.txt من مستودع GitHub لأنها تخص Cloud Functions المدفوعة ولم تعد مطلوبة.
+
+2) في Firebase Console:
+   - افتح Cloud Firestore -> Database -> Rules.
+   - انسخ محتوى ملف firestore.rules المرفق بالكامل والصقه مكان القواعد الحالية، ثم اضغط Publish.
+
+3) بعد دقيقة واحدة من تحديث GitHub Pages ونشر قواعد Firestore:
+   - افتح الموقع وجرّب إنشاء كود جديد واسترداده، وسيعمل مباشرة مجاناً.
