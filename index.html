@@ -1964,6 +1964,7 @@
           <button id="openProfileHubBtn" class="btn btn-outline-gold btn-sm hidden" type="button">🎖️ ملفي وإنجازاتي</button>
           <button id="changeNameBtn" class="btn btn-dark btn-sm hidden" type="button">✏️ تغيير الاسم</button>
           <button id="openFeedbackBtn" class="btn btn-outline-gold btn-sm" type="button">✉️ تقديم ملاحظة</button>
+          <button id="openRedeemBtn" class="btn btn-outline-gold btn-sm hidden" type="button">🎟️ استرداد الكود</button>
           <button id="openSecurityBtn" class="btn btn-security btn-sm hidden" type="button">🛡️ إدارة الأمان</button>
           <div class="drawer-section-label">الجلسة</div>
           <button id="logoutBtn" class="btn btn-dark btn-sm" type="button">↪ خروج</button>
@@ -2182,6 +2183,19 @@
         <button id="runComparePlayersBtn" class="btn btn-outline-gold btn-sm" style="margin-top:8px;" type="button">مقارنة الآن</button>
         <div id="comparePlayersResult" class="notice-banner hidden" style="margin-top:10px;"></div>
       </div>
+    </section>
+
+    <!-- صفحة استرداد الأكواد -->
+    <section id="redeemCodesPage" class="hidden">
+      <div class="subpage-header"><h2 class="subpage-title">🎟️ استرداد الكود</h2><button class="btn btn-dark btn-sm back-btn" type="button">← رجوع</button></div>
+      <div class="panel"><h3 style="color:#fde047; margin-bottom:8px;">استرداد كود خاص</h3><p style="color:#b4b6c4; margin-bottom:14px;">اكتب الكود الذي وصلك من إدارة الكلان.</p>
+        <form id="redeemCodeForm"><div class="form-group"><label class="field-label" for="redeemCodeInput">اكتب الكود</label><input id="redeemCodeInput" type="text" maxlength="20" autocomplete="off" placeholder="أدخل الكود هنا" required /></div><button class="btn btn-gold" type="submit" style="width:100%;">استرداد الكود</button></form>
+        <div id="redeemCodeResult" class="notice-banner hidden" style="margin-top:14px; white-space:pre-wrap;"></div></div>
+      <div id="adminCodesPanel" class="panel hidden"><h3 style="color:#fde047; margin-bottom:12px;">⚙️ إدارة الأكواد — للمطور فقط</h3>
+        <form id="createRedeemCodeForm"><div class="form-group"><label class="field-label" for="newRedeemCodeInput">الكود (20 حرفاً/رقماً كحد أقصى)</label><input id="newRedeemCodeInput" type="text" maxlength="20" placeholder="مثال: GEDR2026" required /></div>
+        <div class="form-group"><label class="field-label" for="newRedeemContentInput">محتوى الكود / النتيجة</label><textarea id="newRedeemContentInput" rows="3" maxlength="1000" placeholder="اكتب ما سيظهر للعضو بعد الاسترداد" required></textarea></div>
+        <div class="form-group"><label class="field-label" for="newRedeemLimitSelect">حد الاستخدامات</label><select id="newRedeemLimitSelect"><option value="1">1 استخدام</option><option value="5">5 استخدامات</option><option value="10">10 استخدامات</option><option value="15">15 استخداماً</option><option value="20">20 استخداماً</option><option value="30">30 استخداماً</option><option value="40">40 استخداماً</option><option value="50">50 استخداماً</option><option value="0">لا نهائي</option></select></div><button class="btn btn-gold" type="submit" style="width:100%;">＋ نشر الكود</button></form>
+        <div id="adminRedeemCodesList" style="margin-top:16px;"></div></div>
     </section>
 
     <!-- صفحة إدارة الأمان (79-92) -->
@@ -3386,6 +3400,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
     import {
       getAuth,
       GoogleAuthProvider,
@@ -3472,6 +3487,10 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
+    const functions = getFunctions(app);
+    const createRedeemCodeCallable = httpsCallable(functions, "createRedeemCode");
+    const redeemCodeCallable = httpsCallable(functions, "redeemCode");
+    const manageRedeemCodeCallable = httpsCallable(functions, "manageRedeemCode");
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: "select_account" });
 
@@ -3508,6 +3527,7 @@
     const changeNameBtn = document.getElementById("changeNameBtn");
     const openFeedbackBtn = document.getElementById("openFeedbackBtn");
     const openSecurityBtn = document.getElementById("openSecurityBtn");
+    const openRedeemBtn = document.getElementById("openRedeemBtn");
     const openProfileHubBtn = document.getElementById("openProfileHubBtn");
     const toastEl = document.getElementById("toast");
 
@@ -3571,7 +3591,7 @@
     const subPages = [
       "newsPage", "pollsPage", "contestPage", "tryoutPage", "feedbackPage",
       "leaderboardMenuPage", "clanLeaderboardPage", "contestLeaderboardPage",
-      "tournamentsPage", "hallOfFamePage", "securityPage", "profileHubPage",
+      "tournamentsPage", "hallOfFamePage", "securityPage", "redeemCodesPage", "profileHubPage",
       "toolsPage", "aboutClanPage", "appearancePage"
     ];
 
@@ -3799,6 +3819,7 @@
     openFeedbackBtn.addEventListener("click", () => openPage("feedbackPage"));
     openProfileHubBtn.addEventListener("click", () => { renderProfileHub(); openPage("profileHubPage"); });
     openSecurityBtn.addEventListener("click", () => { if (isAdmin) { closeAccountDrawer(); openPage("securityPage"); } });
+    openRedeemBtn.addEventListener("click", () => { closeAccountDrawer(); if (currentUser && !isGuest) openPage("redeemCodesPage"); });
     topAnnouncementBar.addEventListener("click", () => openPage("newsPage"));
 
     const accountDrawerBackdrop = document.getElementById("accountDrawerBackdrop");
@@ -3818,6 +3839,32 @@
     accountDrawerBackdrop.addEventListener("click", (event) => { if (event.target === accountDrawerBackdrop) closeAccountDrawer(); });
     document.getElementById("openAppearanceBtn").addEventListener("click", () => { closeAccountDrawer(); openPage("appearancePage"); });
     [openProfileHubBtn, changeNameBtn, openFeedbackBtn, logoutBtn].forEach((button) => button.addEventListener("click", closeAccountDrawer));
+
+    // استرداد الأكواد — تنفيذ العمليات الحساسة عبر Cloud Functions على الخادم
+    const redeemCodeResult = document.getElementById("redeemCodeResult");
+    const adminCodesPanel = document.getElementById("adminCodesPanel");
+    const adminRedeemCodesList = document.getElementById("adminRedeemCodesList");
+    function showRedeemResult(message, success) { redeemCodeResult.textContent = message; redeemCodeResult.classList.remove("hidden"); redeemCodeResult.style.borderColor = success ? "#22c55e" : "#ef4444"; redeemCodeResult.style.color = success ? "#86efac" : "#fecaca"; }
+    document.getElementById("redeemCodeForm").addEventListener("submit", async (event) => {
+      event.preventDefault(); if (!currentUser || isGuest) { showToast("سجّل الدخول أولاً بحساب Google"); return; }
+      const code = document.getElementById("redeemCodeInput").value.trim(); if (!code || code.length > 20) { showRedeemResult("الكود غير موجود", false); return; }
+      const submit = event.currentTarget.querySelector('button[type="submit"]'); submit.disabled = true;
+      try { const result = await redeemCodeCallable({ code }); showRedeemResult(result.data?.content || "تم استرداد الكود بنجاح", true); document.getElementById("redeemCodeInput").value = ""; }
+      catch (error) { const message = error?.code === "functions/not-found" ? "الكود غير موجود" : error?.code === "functions/resource-exhausted" ? "انتهت استخدامات هذا الكود" : error?.code === "functions/already-exists" ? "لقد استرددت هذا الكود من قبل" : error?.code === "functions/failed-precondition" ? "هذا الكود متوقف حالياً" : "تعذر استرداد الكود حالياً، حاول لاحقاً"; showRedeemResult(message, false); }
+      finally { submit.disabled = false; }
+    });
+    function escapeCodeHtml(value) { return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch])); }
+    function renderAdminRedeemCodes(items) {
+      if (!items.length) { adminRedeemCodesList.innerHTML = '<p class="empty-msg">لا توجد أكواد منشورة بعد.</p>'; return; }
+      adminRedeemCodesList.innerHTML = items.map(item => { const active = item.status === "active"; const usage = item.limit === 0 ? `${item.used || 0} / ∞` : `${item.used || 0} / ${item.limit}`;
+        return `<div class="mini-list-card" style="display:flex;flex-direction:column;gap:8px;align-items:stretch;"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><strong style="direction:ltr;overflow-wrap:anywhere;">${escapeCodeHtml(item.code)}</strong><span style="display:inline-flex;align-items:center;gap:6px;color:${active?'#86efac':'#fca5a5'};"><i class="${active?'dot-green':'dot-red'}"></i>${active?'شغال':'متوقف / منتهٍ'}</span></div><div style="color:#b4b6c4;font-size:.82rem;">الاستخدامات: ${usage}</div><div style="display:flex;flex-wrap:wrap;gap:7px;"><button class="btn btn-dark btn-sm" data-code-action="toggle" data-code-id="${escapeCodeHtml(item.id)}">${item.status==='paused'?'تشغيل':'إيقاف'}</button><button class="btn btn-outline-gold btn-sm" data-code-action="republish" data-code-id="${escapeCodeHtml(item.id)}">إعادة نشر</button><button class="btn btn-danger" data-code-action="delete" data-code-id="${escapeCodeHtml(item.id)}">حذف</button></div></div>`;
+      }).join("");
+    }
+    let redeemCodesUnsubscribe = null;
+    function startRedeemCodesAdminListener() { if (!isAdmin || redeemCodesUnsubscribe) return; redeemCodesUnsubscribe = onSnapshot(query(collection(db,"redeem_codes"),orderBy("createdAt","desc")), snap => renderAdminRedeemCodes(snap.docs.map(d=>({id:d.id,...d.data()}))), () => { adminRedeemCodesList.innerHTML='<p class="field-hint-danger">تعذر تحميل الأكواد. تحقق من نشر إعدادات الخادم والصلاحيات.</p>'; }); }
+    function stopRedeemCodesAdminListener() { if (redeemCodesUnsubscribe) redeemCodesUnsubscribe(); redeemCodesUnsubscribe=null; }
+    document.getElementById("createRedeemCodeForm").addEventListener("submit", async event => { event.preventDefault(); if (!isAdmin) return; const code=document.getElementById("newRedeemCodeInput").value.trim(), content=document.getElementById("newRedeemContentInput").value.trim(), limit=Number(document.getElementById("newRedeemLimitSelect").value); if(!code||code.length>20||!content){showToast("تحقق من الكود والمحتوى");return;} try{await createRedeemCodeCallable({code,content,limit});event.currentTarget.reset();showToast("تم نشر الكود بنجاح");}catch(error){showToast(error?.code==="functions/already-exists"?"هذا الكود موجود مسبقاً":"تعذر نشر الكود — تأكد من نشر Cloud Functions");} });
+    adminRedeemCodesList.addEventListener("click", async event => { const button=event.target.closest("button[data-code-action]"); if(!button||!isAdmin)return; try{await manageRedeemCodeCallable({action:button.dataset.codeAction,codeId:button.dataset.codeId});showToast("تم تنفيذ العملية");}catch{showToast("تعذر تنفيذ العملية");} });
 
     // الملف الشخصي والإنجازات (1-15)
     function renderProfileHub() {
@@ -4002,6 +4049,7 @@
 
     function openPage(pageId) {
       if (pageId === "securityPage" && !isAdmin) return;
+      if (pageId === "redeemCodesPage" && (!currentUser || isGuest)) return;
       homePage.classList.add("hidden");
       subPages.forEach((id) => {
         document.getElementById(id).classList.toggle("hidden", id !== pageId);
@@ -5245,6 +5293,9 @@
     function syncUIState() {
       const email = currentUser?.email?.toLowerCase() || "";
       isAdmin = Boolean(currentUser && email === ADMIN_EMAIL.toLowerCase());
+      openRedeemBtn.classList.toggle("hidden", !currentUser || isGuest);
+      adminCodesPanel.classList.toggle("hidden", !isAdmin);
+      if (isAdmin) startRedeemCodesAdminListener(); else stopRedeemCodesAdminListener();
       const drawerName = document.getElementById("drawerAccountName");
       const drawerEmail = document.getElementById("drawerAccountEmail");
       const drawerRole = document.getElementById("drawerAccountRole");
