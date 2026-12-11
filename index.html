@@ -3400,7 +3400,6 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
     import {
       getAuth,
       GoogleAuthProvider,
@@ -3425,7 +3424,10 @@
       orderBy,
       serverTimestamp,
       updateDoc,
-      Timestamp
+      Timestamp,
+      runTransaction,
+      arrayUnion,
+      increment
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const ADMIN_EMAIL = "gedrgeut01@gmail.com";
@@ -3487,10 +3489,6 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
-    const functions = getFunctions(app);
-    const createRedeemCodeCallable = httpsCallable(functions, "createRedeemCode");
-    const redeemCodeCallable = httpsCallable(functions, "redeemCode");
-    const manageRedeemCodeCallable = httpsCallable(functions, "manageRedeemCode");
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: "select_account" });
 
@@ -3840,31 +3838,117 @@
     document.getElementById("openAppearanceBtn").addEventListener("click", () => { closeAccountDrawer(); openPage("appearancePage"); });
     [openProfileHubBtn, changeNameBtn, openFeedbackBtn, logoutBtn].forEach((button) => button.addEventListener("click", closeAccountDrawer));
 
-    // استرداد الأكواد — تنفيذ العمليات الحساسة عبر Cloud Functions على الخادم
+    // استرداد الأكواد — يعمل مباشرة عبر Firestore على الخطة المجانية (Spark)
     const redeemCodeResult = document.getElementById("redeemCodeResult");
     const adminCodesPanel = document.getElementById("adminCodesPanel");
     const adminRedeemCodesList = document.getElementById("adminRedeemCodesList");
     function showRedeemResult(message, success) { redeemCodeResult.textContent = message; redeemCodeResult.classList.remove("hidden"); redeemCodeResult.style.borderColor = success ? "#22c55e" : "#ef4444"; redeemCodeResult.style.color = success ? "#86efac" : "#fecaca"; }
+    function normalizeRedeemCodeId(raw) { return String(raw || "").trim().toUpperCase(); }
     document.getElementById("redeemCodeForm").addEventListener("submit", async (event) => {
       event.preventDefault(); if (!currentUser || isGuest) { showToast("سجّل الدخول أولاً بحساب Google"); return; }
-      const code = document.getElementById("redeemCodeInput").value.trim(); if (!code || code.length > 20) { showRedeemResult("الكود غير موجود", false); return; }
+      const rawCode = document.getElementById("redeemCodeInput").value.trim();
+      const codeId = normalizeRedeemCodeId(rawCode);
+      if (!codeId || codeId.length > 20 || codeId.includes("/")) { showRedeemResult("الكود غير موجود", false); return; }
       const submit = event.currentTarget.querySelector('button[type="submit"]'); submit.disabled = true;
-      try { const result = await redeemCodeCallable({ code }); showRedeemResult(result.data?.content || "تم استرداد الكود بنجاح", true); document.getElementById("redeemCodeInput").value = ""; }
-      catch (error) { const message = error?.code === "functions/not-found" ? "الكود غير موجود" : error?.code === "functions/resource-exhausted" ? "انتهت استخدامات هذا الكود" : error?.code === "functions/already-exists" ? "لقد استرددت هذا الكود من قبل" : error?.code === "functions/failed-precondition" ? "هذا الكود متوقف حالياً" : "تعذر استرداد الكود حالياً، حاول لاحقاً"; showRedeemResult(message, false); }
-      finally { submit.disabled = false; }
+      try {
+        const codeRef = doc(db, "redeem_codes", codeId);
+        const content = await runTransaction(db, async (tx) => {
+          const snap = await tx.get(codeRef);
+          if (!snap.exists()) { const e = new Error("not-found"); e.customCode = "not-found"; throw e; }
+          const data = snap.data() || {};
+          const used = Number(data.used || 0);
+          const limit = Number(data.limit || 0);
+          const usedBy = Array.isArray(data.usedBy) ? data.usedBy : [];
+          if (data.status !== "active") { const e = new Error("paused"); e.customCode = "paused"; throw e; }
+          if (usedBy.includes(currentUser.uid)) { const e = new Error("already-used"); e.customCode = "already-used"; throw e; }
+          if (limit > 0 && used >= limit) { const e = new Error("exhausted"); e.customCode = "exhausted"; throw e; }
+          const nextUsed = used + 1;
+          const nextStatus = (limit > 0 && nextUsed >= limit) ? "exhausted" : "active";
+          tx.update(codeRef, {
+            used: nextUsed,
+            usedBy: [...usedBy, currentUser.uid],
+            status: nextStatus
+          });
+          return data.content || "تم استرداد الكود بنجاح";
+        });
+        showRedeemResult(content, true);
+        document.getElementById("redeemCodeInput").value = "";
+      } catch (error) {
+        const c = error?.customCode || "";
+        const message = c === "not-found" ? "الكود غير موجود"
+          : c === "exhausted" ? "انتهت استخدامات هذا الكود"
+          : c === "already-used" ? "لقد استرددت هذا الكود من قبل"
+          : c === "paused" ? "هذا الكود متوقف حالياً"
+          : "تعذر استرداد الكود حالياً، حاول لاحقاً";
+        showRedeemResult(message, false);
+      } finally { submit.disabled = false; }
     });
     function escapeCodeHtml(value) { return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch])); }
     function renderAdminRedeemCodes(items) {
       if (!items.length) { adminRedeemCodesList.innerHTML = '<p class="empty-msg">لا توجد أكواد منشورة بعد.</p>'; return; }
       adminRedeemCodesList.innerHTML = items.map(item => { const active = item.status === "active"; const usage = item.limit === 0 ? `${item.used || 0} / ∞` : `${item.used || 0} / ${item.limit}`;
-        return `<div class="mini-list-card" style="display:flex;flex-direction:column;gap:8px;align-items:stretch;"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><strong style="direction:ltr;overflow-wrap:anywhere;">${escapeCodeHtml(item.code)}</strong><span style="display:inline-flex;align-items:center;gap:6px;color:${active?'#86efac':'#fca5a5'};"><i class="${active?'dot-green':'dot-red'}"></i>${active?'شغال':'متوقف / منتهٍ'}</span></div><div style="color:#b4b6c4;font-size:.82rem;">الاستخدامات: ${usage}</div><div style="display:flex;flex-wrap:wrap;gap:7px;"><button class="btn btn-dark btn-sm" data-code-action="toggle" data-code-id="${escapeCodeHtml(item.id)}">${item.status==='paused'?'تشغيل':'إيقاف'}</button><button class="btn btn-outline-gold btn-sm" data-code-action="republish" data-code-id="${escapeCodeHtml(item.id)}">إعادة نشر</button><button class="btn btn-danger" data-code-action="delete" data-code-id="${escapeCodeHtml(item.id)}">حذف</button></div></div>`;
+        return `<div class="mini-list-card" style="display:flex;flex-direction:column;gap:8px;align-items:stretch;"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><strong style="direction:ltr;overflow-wrap:anywhere;">${escapeCodeHtml(item.code)}</strong><span style="display:inline-flex;align-items:center;gap:6px;color:${active?'#86efac':'#fca5a5'};"><i class="${active?'dot-green':'dot-red'}"></i>${active?'شغال':'متوقف / منتهٍ'}</span></div><div style="color:#b4b6c4;font-size:.82rem;">الاستخدامات: ${usage}</div><div style="color:#9ca3af;font-size:.8rem;white-space:pre-wrap;overflow-wrap:anywhere;">المحتوى: ${escapeCodeHtml(item.content || "")}</div><div style="display:flex;flex-wrap:wrap;gap:7px;"><button class="btn btn-dark btn-sm" data-code-action="toggle" data-code-id="${escapeCodeHtml(item.id)}">${item.status==='paused'?'تشغيل':'إيقاف'}</button><button class="btn btn-outline-gold btn-sm" data-code-action="republish" data-code-id="${escapeCodeHtml(item.id)}">إعادة نشر</button><button class="btn btn-danger" data-code-action="delete" data-code-id="${escapeCodeHtml(item.id)}">حذف</button></div></div>`;
       }).join("");
     }
     let redeemCodesUnsubscribe = null;
-    function startRedeemCodesAdminListener() { if (!isAdmin || redeemCodesUnsubscribe) return; redeemCodesUnsubscribe = onSnapshot(query(collection(db,"redeem_codes"),orderBy("createdAt","desc")), snap => renderAdminRedeemCodes(snap.docs.map(d=>({id:d.id,...d.data()}))), () => { adminRedeemCodesList.innerHTML='<p class="field-hint-danger">تعذر تحميل الأكواد. تحقق من نشر إعدادات الخادم والصلاحيات.</p>'; }); }
+    function startRedeemCodesAdminListener() { if (!isAdmin || redeemCodesUnsubscribe) return; redeemCodesUnsubscribe = onSnapshot(query(collection(db,"redeem_codes"),orderBy("createdAt","desc")), snap => renderAdminRedeemCodes(snap.docs.map(d=>({id:d.id,...d.data()}))), () => { adminRedeemCodesList.innerHTML='<p class="field-hint-danger">تعذر تحميل الأكواد. تأكد من تحديث قواعد Firestore Rules.</p>'; }); }
     function stopRedeemCodesAdminListener() { if (redeemCodesUnsubscribe) redeemCodesUnsubscribe(); redeemCodesUnsubscribe=null; }
-    document.getElementById("createRedeemCodeForm").addEventListener("submit", async event => { event.preventDefault(); if (!isAdmin) return; const code=document.getElementById("newRedeemCodeInput").value.trim(), content=document.getElementById("newRedeemContentInput").value.trim(), limit=Number(document.getElementById("newRedeemLimitSelect").value); if(!code||code.length>20||!content){showToast("تحقق من الكود والمحتوى");return;} try{await createRedeemCodeCallable({code,content,limit});event.currentTarget.reset();showToast("تم نشر الكود بنجاح");}catch(error){showToast(error?.code==="functions/already-exists"?"هذا الكود موجود مسبقاً":"تعذر نشر الكود — تأكد من نشر Cloud Functions");} });
-    adminRedeemCodesList.addEventListener("click", async event => { const button=event.target.closest("button[data-code-action]"); if(!button||!isAdmin)return; try{await manageRedeemCodeCallable({action:button.dataset.codeAction,codeId:button.dataset.codeId});showToast("تم تنفيذ العملية");}catch{showToast("تعذر تنفيذ العملية");} });
+    document.getElementById("createRedeemCodeForm").addEventListener("submit", async event => {
+      event.preventDefault(); if (!isAdmin) return;
+      const rawCode = document.getElementById("newRedeemCodeInput").value.trim();
+      const codeId = normalizeRedeemCodeId(rawCode);
+      const content = document.getElementById("newRedeemContentInput").value.trim();
+      const limit = Number(document.getElementById("newRedeemLimitSelect").value);
+      if (!codeId || codeId.length > 20 || codeId.includes("/") || !content || content.length > 1000) { showToast("تحقق من الكود والمحتوى"); return; }
+      const submit = event.currentTarget.querySelector('button[type="submit"]'); submit.disabled = true;
+      try {
+        const codeRef = doc(db, "redeem_codes", codeId);
+        const existing = await getDoc(codeRef);
+        if (existing.exists()) { showToast("هذا الكود موجود مسبقاً"); return; }
+        await setDoc(codeRef, {
+          code: codeId,
+          content,
+          limit: Number.isFinite(limit) && limit >= 0 ? Math.floor(limit) : 1,
+          used: 0,
+          usedBy: [],
+          status: "active",
+          createdAt: serverTimestamp()
+        });
+        event.currentTarget.reset();
+        showToast("تم نشر الكود بنجاح");
+      } catch (error) {
+        showToast("تعذر نشر الكود — تأكد من نشر قواعد Firestore Rules");
+      } finally { submit.disabled = false; }
+    });
+    adminRedeemCodesList.addEventListener("click", async event => {
+      const button = event.target.closest("button[data-code-action]"); if (!button || !isAdmin) return;
+      const action = button.dataset.codeAction;
+      const codeId = button.dataset.codeId;
+      if (!codeId) return;
+      button.disabled = true;
+      try {
+        const codeRef = doc(db, "redeem_codes", codeId);
+        if (action === "delete") {
+          await deleteDoc(codeRef);
+        } else if (action === "toggle") {
+          const snap = await getDoc(codeRef);
+          if (!snap.exists()) return;
+          const data = snap.data() || {};
+          const nextStatus = data.status === "paused" ? "active" : "paused";
+          await updateDoc(codeRef, { status: nextStatus });
+        } else if (action === "republish") {
+          await updateDoc(codeRef, {
+            used: 0,
+            usedBy: [],
+            status: "active",
+            createdAt: serverTimestamp()
+          });
+        }
+        showToast("تم تنفيذ العملية");
+      } catch {
+        showToast("تعذر تنفيذ العملية");
+      } finally { button.disabled = false; }
+    });
 
     // الملف الشخصي والإنجازات (1-15)
     function renderProfileHub() {
