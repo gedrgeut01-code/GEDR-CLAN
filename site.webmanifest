@@ -1,15 +1,13 @@
 {
-  "id": "/GEDR-CLAN/",
-  "name": "GEDR CLAN - الموقع الرسمي",
+  "name": "GEDR CLAN - الصفحة الرسمية",
   "short_name": "GEDR CLAN",
-  "description": "الصفحة الرسمية لكلان الألعاب GEDR CLAN لمتابعة الأخبار والبطولات والفعاليات.",
-  "start_url": "./",
-  "scope": "./",
+  "description": "الصفحة الرسمية لكلان الألعاب GEDR CLAN",
+  "start_url": "./index.html",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#000000",
-  "theme_color": "#000000",
-  "categories": ["games", "entertainment"],
+  "background_color": "#060609",
+  "theme_color": "#060609",
+  "dir": "rtl",
+  "lang": "ar",
   "icons": [
     {
       "src": "logo-192.png",
