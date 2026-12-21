@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.gedrgeut01_code.twa",
+      "sha256_cert_fingerprints": [
+        "75:7C:D2:0E:6E:E2:64:DF:F2:7D:53:64:31:A4:F8:DD:42:4B:D9:CF:74:9B:00:21:5B:3B:66:A9:DE:E2:8A:B6"
+      ]
+    }
+  }
+]
