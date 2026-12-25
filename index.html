@@ -78,6 +78,9 @@
     }
 
     .hidden { display: none !important; }
+    button, input, select, textarea { touch-action: manipulation; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; } }
 
     /* Network Banner */
     .network-banner {
@@ -1117,8 +1120,7 @@
           <button class="btn btn-gold btn-block" type="submit">إرسال طلب المسابقة</button>
         </form>
         <div id="contestSendChannels" class="hidden" style="margin-top:12px;display:flex;flex-direction:column;gap:8px;">
-          <a id="contestWhatsappLink" class="btn btn-whatsapp btn-block btn-sm" target="_blank" rel="noopener">إرسال عبر واتساب</a>
-          <a id="contestGmailLink" class="btn btn-gmail btn-block btn-sm">إرسال عبر جيميل</a>
+          <a id="contestWhatsappLink" class="btn btn-whatsapp btn-block btn-sm" target="_blank" rel="noopener noreferrer">إرسال عبر واتساب</a>
         </div>
       </div>
     </section>
@@ -1173,8 +1175,7 @@
           <button class="btn btn-gold btn-block" type="submit">إرسال طلب الاختبار</button>
         </form>
         <div id="tryoutSendChannels" class="hidden" style="margin-top:12px;display:flex;flex-direction:column;gap:8px;">
-          <a id="tryoutWhatsappLink" class="btn btn-whatsapp btn-block btn-sm" target="_blank" rel="noopener">إرسال عبر واتساب</a>
-          <a id="tryoutGmailLink" class="btn btn-gmail btn-block btn-sm">إرسال عبر جيميل</a>
+          <a id="tryoutWhatsappLink" class="btn btn-whatsapp btn-block btn-sm" target="_blank" rel="noopener noreferrer">إرسال عبر واتساب</a>
         </div>
       </div>
     </section>
@@ -1457,6 +1458,23 @@
     // Helpers
     const $ = (id) => document.getElementById(id);
 
+    // Safe rendering helpers: never insert user/database text as raw HTML.
+    const escapeHTML = (value) => String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[ch]);
+    const storage = {
+      get(key) { try { return localStorage.getItem(key); } catch { return null; } },
+      set(key, value) { try { localStorage.setItem(key, value); return true; } catch { return false; } },
+      remove(key) { try { localStorage.removeItem(key); } catch {} }
+    };
+    const cleanText = (value, max = 500) => String(value ?? "").replace(/[\u0000-\u001F\u007F]/g, " ").trim().slice(0, max);
+    const validCode = (value) => /^[A-Z0-9_-]{3,20}$/.test(value);
+    const safeNumber = (value, fallback = 0) => { const n = Number(value); return Number.isFinite(n) ? n : fallback; };
+    const showActionError = (err, fallback = "تعذر إتمام العملية. تحقق من الاتصال والصلاحيات ثم حاول مجدداً.") => {
+      console.error("GEDR action error:", err);
+      showToast(fallback);
+    };
+
     let splashDone = false;
     function hideSplash() {
       if (splashDone) return;
@@ -1547,17 +1565,17 @@
 
     // Theme
     function applyTheme() {
-      const th = localStorage.getItem("gedr_theme") || "gold";
+      const th = storage.get("gedr_theme") || "gold";
       document.body.classList.remove("theme-royal-ruby", "theme-emerald-forge");
       if (th === "royal-ruby") document.body.classList.add("theme-royal-ruby");
       if (th === "emerald-forge") document.body.classList.add("theme-emerald-forge");
       $("themeSelect").value = th;
-      const cr = localStorage.getItem("gedr_comfortable_reading") === "1";
+      const cr = storage.get("gedr_comfortable_reading") === "1";
       document.body.classList.toggle("comfortable-reading", cr);
       $("comfortableReadingCheck").checked = cr;
     }
-    $("themeSelect").addEventListener("change", (e) => { localStorage.setItem("gedr_theme", e.target.value); applyTheme(); });
-    $("comfortableReadingCheck").addEventListener("change", (e) => { localStorage.setItem("gedr_comfortable_reading", e.target.checked ? "1" : "0"); applyTheme(); });
+    $("themeSelect").addEventListener("change", (e) => { storage.set("gedr_theme", e.target.value); applyTheme(); });
+    $("comfortableReadingCheck").addEventListener("change", (e) => { storage.set("gedr_comfortable_reading", e.target.checked ? "1" : "0"); applyTheme(); });
     applyTheme();
 
     // Network
@@ -1567,7 +1585,7 @@
     updateNet();
 
     // Nickname
-    const getNick = (uid) => (uid ? (localStorage.getItem("gedr_custom_name_" + uid) || "").trim() : "");
+    const getNick = (uid) => (uid ? (storage.get("gedr_custom_name_" + uid) || "").trim() : "");
     function openNicknameModal(allowCancel) {
       if (!currentUser) return;
       $("nicknameInput").value = getNick(currentUser.uid) || currentUser.displayName || "";
@@ -1579,9 +1597,9 @@
     $("nicknameForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!currentUser) return;
-      const name = $("nicknameInput").value.trim();
-      if (!name) return;
-      localStorage.setItem("gedr_custom_name_" + currentUser.uid, name);
+      const name = cleanText($("nicknameInput").value, 24);
+      if (name.length < 2) { showToast("الاسم يجب أن يحتوي على حرفين على الأقل"); return; }
+      storage.set("gedr_custom_name_" + currentUser.uid, name);
       $("nicknameModal").classList.add("hidden");
       try { await setDoc(doc(db, "registered_users", currentUser.uid), { displayName: name }, { merge: true }); } catch {}
       syncUI();
@@ -1599,15 +1617,19 @@
       try {
         if (email) { const s = await getDoc(doc(db, "banned_users", email)); if (s.exists()) return s.data() || { email }; }
         if (user.uid) { const s2 = await getDoc(doc(db, "banned_users", user.uid)); if (s2.exists()) return s2.data() || { uid: user.uid }; }
-      } catch { return { email }; }
+      } catch (err) {
+        // A temporary read failure is not proof of a ban; do not permanently flag the device.
+        console.error("Ban status check failed:", err);
+        return null;
+      }
       return null;
     }
 
     async function kickBanned(user, info) {
-      localStorage.setItem(DEVICE_BAN_FLAG, "1");
-      localStorage.removeItem("gedr_guest_mode");
+      storage.set(DEVICE_BAN_FLAG, "1");
+      storage.remove("gedr_guest_mode");
       isGuest = false; currentUser = null;
-      if (presenceTimer) clearInterval(presenceTimer);
+      stopPresence(user);
       if (auth.currentUser) await signOut(auth).catch(() => {});
       $("appView").classList.add("hidden");
       $("loginView").classList.remove("hidden");
@@ -1624,7 +1646,7 @@
     $("guestClosePromptBtn").addEventListener("click", () => $("guestPromptModal").classList.add("hidden"));
     $("guestGoGoogleLoginBtn").addEventListener("click", async () => {
       $("guestPromptModal").classList.add("hidden");
-      isGuest = false; localStorage.removeItem("gedr_guest_mode");
+      isGuest = false; storage.remove("gedr_guest_mode");
       await handleGoogleSignIn();
     });
 
@@ -1636,7 +1658,7 @@
         const rr = await getRedirectResult(auth);
         if (rr?.user) {
           const b = await checkBan(rr.user);
-          if (b) await kickBanned(rr.user, b); else localStorage.removeItem(DEVICE_BAN_FLAG);
+          if (b) await kickBanned(rr.user, b); else storage.remove(DEVICE_BAN_FLAG);
         }
       } catch {}
     })();
@@ -1649,7 +1671,7 @@
         if (cred?.user) {
           const b = await checkBan(cred.user);
           if (b) { await kickBanned(cred.user, b); return; }
-          localStorage.removeItem(DEVICE_BAN_FLAG);
+          storage.remove(DEVICE_BAN_FLAG);
         }
       } catch (err) {
         const code = err?.code || "";
@@ -1665,16 +1687,23 @@
 
     $("googleLoginBtn").addEventListener("click", handleGoogleSignIn);
     $("guestLoginBtn").addEventListener("click", () => {
-      if (localStorage.getItem(DEVICE_BAN_FLAG) === "1") { showErr("هذا الجهاز محظور."); return; }
-      isGuest = true; localStorage.setItem("gedr_guest_mode", "1"); syncUI();
+      if (storage.get(DEVICE_BAN_FLAG) === "1") { showErr("هذا الجهاز محظور."); return; }
+      isGuest = true; storage.set("gedr_guest_mode", "1"); syncUI();
     });
     $("logoutBtn").addEventListener("click", async () => {
       if (presenceTimer) clearInterval(presenceTimer);
-      isGuest = false; localStorage.removeItem("gedr_guest_mode");
+      isGuest = false; storage.remove("gedr_guest_mode");
       if (auth.currentUser) await signOut(auth).catch(() => {});
       syncUI();
     });
     $("maintenanceAdminBtn").addEventListener("click", () => { $("maintenanceView").classList.add("hidden"); $("loginView").classList.remove("hidden"); });
+
+    function stopPresence(user = currentUser) {
+      if (presenceTimer) clearInterval(presenceTimer);
+      presenceTimer = null;
+      if (user?.uid) setDoc(doc(db, "registered_users", user.uid), { online: false, lastSeen: serverTimestamp(), lastSeenClient: Date.now() }, { merge: true }).catch(() => {});
+    }
+    window.addEventListener("pagehide", () => stopPresence());
 
     function startPresence(user) {
       if (presenceTimer) clearInterval(presenceTimer);
@@ -1695,6 +1724,7 @@
     function syncUI() {
       const email = currentUser?.email?.toLowerCase() || "";
       isAdmin = Boolean(currentUser && email === ADMIN_EMAIL.toLowerCase());
+      syncAdminPrivateListeners();
       const maint = portalSettings.maintenanceMode === "on" && !isAdmin;
       $("maintenanceView").classList.toggle("hidden", !maint);
       if (maint) { $("loginView").classList.add("hidden"); $("appView").classList.add("hidden"); hideSplash(); return; }
@@ -1737,8 +1767,8 @@
             const list = s.docs.map((d) => ({ id: d.id, ...d.data() }));
             $("adminRedeemCodesList").innerHTML = list.map((it) => `
               <div class="mini-row">
-                <div><strong style="direction:ltr;">${it.code}</strong> (${it.used || 0}/${it.limit === 0 ? "∞" : it.limit})</div>
-                <button class="btn-danger" type="button" data-del-code="${it.id}">حذف</button>
+                <div><strong style="direction:ltr;">${escapeHTML(it.code)}</strong> (${it.used || 0}/${it.limit === 0 ? "∞" : it.limit})</div>
+                <button class="btn-danger" type="button" data-del-code="${escapeHTML(it.id)}">حذف</button>
               </div>
             `).join("") || `<p class="empty-msg">لا توجد أكواد.</p>`;
           }, () => {});
@@ -1760,21 +1790,22 @@
           currentUser = user; isGuest = false;
           startPresence(user);
         } else {
+          stopPresence(currentUser);
           currentUser = null;
-          isGuest = localStorage.getItem("gedr_guest_mode") === "1" && localStorage.getItem(DEVICE_BAN_FLAG) !== "1";
+          isGuest = storage.get("gedr_guest_mode") === "1" && storage.get(DEVICE_BAN_FLAG) !== "1";
         }
       } catch {
         currentUser = null;
-        isGuest = localStorage.getItem("gedr_guest_mode") === "1" && localStorage.getItem(DEVICE_BAN_FLAG) !== "1";
+        isGuest = storage.get("gedr_guest_mode") === "1" && storage.get(DEVICE_BAN_FLAG) !== "1";
       }
       syncUI();
       hideSplash();
     });
 
     // Public counters
-    const state = { offline: 42, online: 11 };
-    $("loginOnlineCount").textContent = String(state.online);
-    $("loginTotalCount").textContent = String(state.offline);
+    // Do not display invented activity counts; live values are populated from trusted data when available.
+    $("loginOnlineCount").textContent = "—";
+    $("loginTotalCount").textContent = "—";
 
     // Portal settings
     onSnapshot(doc(db, "clan_data", "portal_settings"), (s) => {
@@ -1809,8 +1840,9 @@
     // Redeem Codes
     $("redeemCodeForm").addEventListener("submit", async (e) => {
       e.preventDefault(); if (!requireGoogle()) return;
-      const codeId = $("redeemCodeInput").value.trim().toUpperCase();
-      if (!codeId) return;
+      const codeId = cleanText($("redeemCodeInput").value, 20).toUpperCase();
+      if (!validCode(codeId)) { showToast("الكود يجب أن يكون من 3 إلى 20 حرفاً أو رقماً"); return; }
+      if (!requireGoogle()) return;
       const resBox = $("redeemCodeResult");
       try {
         const content = await runTransaction(db, async (tx) => {
@@ -1837,11 +1869,18 @@
 
     $("createRedeemCodeForm").addEventListener("submit", async (e) => {
       e.preventDefault(); if (!isAdmin) return;
-      const codeId = $("newRedeemCodeInput").value.trim().toUpperCase();
-      const content = $("newRedeemContentInput").value.trim();
-      const limit = Number($("newRedeemLimitSelect").value) || 0;
-      await setDoc(doc(db, "redeem_codes", codeId), { code: codeId, content, limit, used: 0, usedBy: [], status: "active", createdAt: serverTimestamp() });
+      const codeId = cleanText($("newRedeemCodeInput").value, 20).toUpperCase();
+      const content = cleanText($("newRedeemContentInput").value, 1000);
+      const limit = Number($("newRedeemLimitSelect").value);
+      if (!validCode(codeId) || !content || ![0,1,5,10,20,50].includes(limit)) { showToast("تحقق من الكود والمحتوى وحد الاستخدام"); return; }
+      try { await runTransaction(db, async (tx) => {
+        const ref = doc(db, "redeem_codes", codeId);
+        const existing = await tx.get(ref);
+        if (existing.exists()) throw new Error("هذا الكود موجود مسبقاً. اختر كوداً مختلفاً.");
+        tx.set(ref, { code: codeId, content, limit, used: 0, usedBy: [], status: "active", createdAt: serverTimestamp() });
+      });
       e.target.reset(); showToast("تم نشر الكود");
+      } catch (err) { showActionError(err, "تعذر نشر الكود. تحقق من صلاحيات المطور."); }
     });
 
     $("adminRedeemCodesList").addEventListener("click", async (e) => {
@@ -1856,8 +1895,8 @@
       const order = [{ r: 2, d: arr[1], c: "rank-2" }, { r: 1, d: arr[0], c: "rank-1" }, { r: 3, d: arr[2], c: "rank-3" }];
       $(id).innerHTML = order.map(({ r, d, c }) => `
         <div class="podium-col">
-          <div class="podium-name">${d?.name || "لا يوجد"}</div>
-          <div class="podium-pts">${d?.name ? d.points : 0} ${unit}</div>
+          <div class="podium-name">${escapeHTML(d?.name || "لا يوجد")}</div>
+          <div class="podium-pts">${d?.name ? safeNumber(d.points) : 0} ${unit}</div>
           <div class="podium-step ${c}"><span class="podium-num">${r}</span></div>
         </div>
       `).join("");
@@ -1867,8 +1906,8 @@
       $("miniContestFirst").textContent = contestTop3[0]?.name ? `${contestTop3[0].name} (${contestTop3[0].points})` : "لا يوجد";
       renderPodium("clanPodiumStage", clanTop3, "قلوري");
       renderPodium("contestPodiumStage", contestTop3, "نقطة");
-      $("clanLeaderboardTableBody").innerHTML = clanTop3.map((x, i) => `<tr><td>${i + 1}</td><td>${x.name || "لا يوجد"}</td><td style="color:var(--gold-bright);">${x.points || 0}</td></tr>`).join("");
-      $("contestLeaderboardTableBody").innerHTML = contestTop3.map((x, i) => `<tr><td>${i + 1}</td><td>${x.name || "لا يوجد"}</td><td style="color:var(--gold-bright);">${x.points || 0}</td></tr>`).join("");
+      $("clanLeaderboardTableBody").innerHTML = clanTop3.map((x, i) => `<tr><td>${i + 1}</td><td>${escapeHTML(x.name || "لا يوجد")}</td><td style="color:var(--gold-bright);">${x.points || 0}</td></tr>`).join("");
+      $("contestLeaderboardTableBody").innerHTML = contestTop3.map((x, i) => `<tr><td>${i + 1}</td><td>${escapeHTML(x.name || "لا يوجد")}</td><td style="color:var(--gold-bright);">${x.points || 0}</td></tr>`).join("");
     }
     onSnapshot(doc(db, "leaderboards", "clan"), (s) => { clanTop3 = s.exists() ? (s.data().slots || clanTop3) : clanTop3; renderLeaderboards(); }, () => {});
     onSnapshot(doc(db, "leaderboards", "contest"), (s) => { contestTop3 = s.exists() ? (s.data().slots || contestTop3) : contestTop3; renderLeaderboards(); }, () => {});
@@ -1892,8 +1931,8 @@
       if (pin) $("pinnedNewsBanner").textContent = `📌 ${pin.title}: ${pin.body}`;
       $("newsList").innerHTML = latestNewsDocs.map((n) => `
         <article class="post-item">
-          <div class="post-top"><div class="post-title">${n.pinned ? "📌 " : ""}${n.title}</div><span class="t-chip">${n.category || "تحديثات"}</span></div>
-          <p style="font-size:0.86rem;color:#e2e8f0;line-height:1.6;">${n.body}</p>
+          <div class="post-top"><div class="post-title">${n.pinned ? "📌 " : ""}${escapeHTML(n.title)}</div><span class="t-chip">${escapeHTML(n.category || "تحديثات")}</span></div>
+          <p style="font-size:0.86rem;color:#e2e8f0;line-height:1.6;">${escapeHTML(n.body)}</p>
         </article>
       `).join("") || `<p class="empty-msg">لا توجد أخبار حالياً.</p>`;
     }, () => {});
@@ -1913,20 +1952,22 @@
       latestPollDocs.forEach((p) => {
         const card = document.createElement("div");
         card.className = "post-item";
-        card.innerHTML = `<div class="post-title">${p.question}</div>`;
-        const total = (p.options || []).reduce((a, b) => a + Number(b.votes || 0), 0);
-        const voted = localStorage.getItem("voted_poll_" + p.id);
+        card.innerHTML = `<div class="post-title">${escapeHTML(p.question)}</div>`;
+        const total = (p.options || []).reduce((a, b) => a + safeNumber(b.votes), 0);
+        const voted = storage.get("voted_poll_" + p.id);
         (p.options || []).forEach((o) => {
           const b = document.createElement("button");
           b.type = "button";
           b.className = "poll-option" + (voted === o.id ? " voted" : "");
-          const pct = total ? Math.round((Number(o.votes || 0) / total) * 100) : 0;
-          b.innerHTML = `<span>${o.label}</span><span>${o.votes || 0} (${pct}%)</span>`;
+          const pct = total ? Math.round((safeNumber(o.votes) / total) * 100) : 0;
+          b.innerHTML = `<span>${escapeHTML(o.label)}</span><span>${safeNumber(o.votes)} (${pct}%)</span>`;
           b.addEventListener("click", async () => {
             if (!requireGoogle() || voted) return;
-            const next = p.options.map((x) => x.id === o.id ? { ...x, votes: Number(x.votes || 0) + 1 } : x);
+            if (portalSettings.pollsStatus === "closed") { showToast("التصويتات مغلقة حالياً"); return; }
+            if (!Array.isArray(p.options) || !p.options.some((x) => x.id === o.id)) return;
+            const next = p.options.map((x) => x.id === o.id ? { ...x, votes: safeNumber(x.votes) + 1 } : x);
             await updateDoc(doc(db, "polls", p.id), { options: next });
-            localStorage.setItem("voted_poll_" + p.id, o.id);
+            storage.set("voted_poll_" + p.id, o.id);
             showToast("تم التصويت");
           });
           card.appendChild(b);
@@ -1951,8 +1992,8 @@
       $("tournamentsCountBadge").textContent = `${latestTournamentDocs.length} بطولة`;
       $("tournamentsList").innerHTML = latestTournamentDocs.map((t) => `
         <div class="post-item">
-          <div class="post-top"><div class="post-title">${t.title}</div><span class="t-chip">${t.status}</span></div>
-          <div style="font-size:0.8rem;color:var(--muted);">المود: ${t.mode} | الجائزة: ${t.prize}</div>
+          <div class="post-top"><div class="post-title">${escapeHTML(t.title)}</div><span class="t-chip">${escapeHTML(t.status)}</span></div>
+          <div style="font-size:0.8rem;color:var(--muted);">المود: ${escapeHTML(t.mode)} | الجائزة: ${escapeHTML(t.prize)}</div>
         </div>
       `).join("") || `<p class="empty-msg">لا توجد بطولات حالياً.</p>`;
     }, () => {});
@@ -1968,7 +2009,7 @@
     onSnapshot(query(collection(db, "bracket_matches"), orderBy("createdAt", "desc")), (s) => {
       $("bracketMatchesList").innerHTML = s.docs.map((d) => {
         const m = d.data();
-        return `<div class="mini-row"><span><span class="t-chip">${m.groupName}</span> ${m.team1} ⚔️ ${m.team2}</span><span style="color:var(--gold-bright);">${m.result || "قيد الانتظار"}</span></div>`;
+        return `<div class="mini-row"><span><span class="t-chip">${escapeHTML(m.groupName)}</span> ${escapeHTML(m.team1)} ⚔️ ${escapeHTML(m.team2)}</span><span style="color:var(--gold-bright);">${escapeHTML(m.result || "قيد الانتظار")}</span></div>`;
       }).join("") || `<p class="empty-msg">لا توجد مواجهات.</p>`;
     }, () => {});
 
@@ -1980,7 +2021,7 @@
       $("subPlayerNameInput").value = ""; $("subPlayerUidInput").value = ""; showToast("تم التسجيل كبديل");
     });
     onSnapshot(query(collection(db, "tournament_substitutes"), orderBy("createdAt", "desc")), (s) => {
-      $("substitutesList").innerHTML = s.docs.slice(0, 12).map((d) => `<span class="badge-tag">${d.data().name} (${d.data().uid})</span>`).join("");
+      $("substitutesList").innerHTML = s.docs.slice(0, 12).map((d) => `<span class="badge-tag">${escapeHTML(d.data().name)} (${escapeHTML(d.data().uid)})</span>`).join("");
     }, () => {});
 
     // Roster 55
@@ -1991,7 +2032,7 @@
       $("loginOpenSeatsCount").textContent = String(Math.max(0, 55 - occ));
       $("rosterFillBar").style.width = `${Math.round((occ / 55) * 100)}%`;
       $("clanRosterTableBody").innerHTML = clanRosterSlots.map((s, i) => `
-        <tr><td>${i + 1}</td><td>${s.name || '<span style="color:#4ade80;">متاح</span>'}</td><td>${s.badge || "—"}</td>${isAdmin ? `<td><button class="btn btn-outline btn-sm" type="button" data-edit-slot="${i}">تعديل</button></td>` : ""}</tr>
+        <tr><td>${i + 1}</td><td>${s.name ? escapeHTML(s.name) : '<span style="color:#4ade80;">متاح</span>'}</td><td>${escapeHTML(s.badge || "—")}</td>${isAdmin ? `<td><button class="btn btn-outline btn-sm" type="button" data-edit-slot="${i}">تعديل</button></td>` : ""}</tr>
       `).join("");
     }
     $("clanRosterTableBody").addEventListener("click", (e) => {
@@ -2025,9 +2066,13 @@
       $("decoratedNameOutput").textContent = `あ┋${raw}ㅤジ`;
       $("decoratedResultWrap").classList.remove("hidden");
     });
-    $("copyDecoratedBtn").addEventListener("click", () => {
-      navigator.clipboard?.writeText($("decoratedNameOutput").textContent);
-      showToast("تم النسخ");
+    $("copyDecoratedBtn").addEventListener("click", async () => {
+      const value = $("decoratedNameOutput").textContent;
+      try {
+        if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(value);
+        else { const ta = document.createElement("textarea"); ta.value = value; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
+        showToast("تم النسخ");
+      } catch { showToast("تعذر النسخ؛ انسخ الاسم يدوياً"); }
     });
 
     // Contest & Tryout & Feedback
@@ -2038,10 +2083,11 @@
     }
     $("contestForm").addEventListener("submit", async (e) => {
       e.preventDefault(); if (!requireGoogle()) return;
+      if (portalSettings.contestStatus === "closed") { showToast("التسجيل في المسابقة مغلق حالياً"); return; }
       if (!$("contestRulesAgree").checked) { showToast("وافق على القوانين أولاً"); return; }
       const uid = $("contestUid").value.trim(), lvl = Number($("contestLevel").value), dev = $("contestDevice").value, ctry = $("contestCountry").value, age = $("contestAge").value;
       await addDoc(collection(db, "contest_registrations"), { uid, accountLevel: lvl, deviceType: dev, country: ctry, ageGroup: age, userId: currentUser.uid, userEmail: currentUser.email, createdAt: serverTimestamp() });
-      showLinks("contestSendChannels", "contestWhatsappLink", "contestGmailLink", "مشاركة في مسابقة GEDR", `طلب مسابقة
+      showLinks("contestSendChannels", "contestWhatsappLink", null, "مشاركة في مسابقة GEDR", `طلب مسابقة
 UID: ${uid}
 المستوى: ${lvl}
 الجهاز: ${dev}
@@ -2051,9 +2097,10 @@ UID: ${uid}
     });
     $("tryoutForm").addEventListener("submit", async (e) => {
       e.preventDefault(); if (!requireGoogle()) return;
+      if (portalSettings.tryoutStatus === "closed") { showToast("اختبارات الكلان مغلقة حالياً"); return; }
       const uid = $("tryoutUid").value.trim(), lvl = Number($("tryoutLevel").value), sk = $("tryoutSkill").value, dev = $("tryoutDevice").value, ctry = $("tryoutCountry").value, age = $("tryoutAge").value;
       await addDoc(collection(db, "clan_tryouts"), { uid, accountLevel: lvl, skill: sk, deviceType: dev, country: ctry, ageGroup: age, userId: currentUser.uid, userEmail: currentUser.email, createdAt: serverTimestamp() });
-      showLinks("tryoutSendChannels", "tryoutWhatsappLink", "tryoutGmailLink", "اختبار كلان GEDR", `طلب اختبار كلان
+      showLinks("tryoutSendChannels", "tryoutWhatsappLink", null, "اختبار كلان GEDR", `طلب اختبار كلان
 UID: ${uid}
 المستوى: ${lvl}
 المهارة: ${sk}
@@ -2097,28 +2144,38 @@ UID: ${uid}
     }, () => {});
     onSnapshot(query(collection(db, "achievements"), orderBy("createdAt", "desc")), (s) => {
       latestAchievementDocs = s.docs.map((d) => ({ id: d.id, ...d.data() }));
-      $("achievementsList").innerHTML = latestAchievementDocs.map((a) => `<div class="post-item"><div class="post-title">🏅 ${a.title}</div><div style="font-size:0.84rem;color:var(--muted);">${a.description}</div></div>`).join("") || `<p class="empty-msg">لا توجد إنجازات بعد.</p>`;
+      $("achievementsList").innerHTML = latestAchievementDocs.map((a) => `<div class="post-item"><div class="post-title">🏅 ${escapeHTML(a.title)}</div><div style="font-size:0.84rem;color:var(--muted);">${escapeHTML(a.description)}</div></div>`).join("") || `<p class="empty-msg">لا توجد إنجازات بعد.</p>`;
     }, () => {});
 
     // Quick UID
     $("saveQuickUidBtn").addEventListener("click", () => {
       if (!currentUser) return;
-      localStorage.setItem("gedr_quick_uid_" + currentUser.uid, $("quickUidInput").value.trim());
+      storage.set("gedr_quick_uid_" + currentUser.uid, $("quickUidInput").value.trim());
       showToast("تم حفظ UID");
     });
 
     // Admin Users & Bans
-    onSnapshot(collection(db, "registered_users"), (s) => {
-      registeredUsersSnapshot = s.docs.map((d) => ({ uid: d.id, ...d.data() }));
-      $("secTotalUsersCount").textContent = String(registeredUsersSnapshot.length);
-      $("secOnlineCount").textContent = String(registeredUsersSnapshot.filter((u) => u.online).length);
-      $("secRegisteredAccountsList").innerHTML = registeredUsersSnapshot.map((u) => `<div class="mini-row"><span>${u.displayName || "عضو"} (${u.email || ""})</span></div>`).join("");
-    }, () => {});
-    onSnapshot(collection(db, "banned_users"), (s) => {
-      bannedUsersList = s.docs.map((d) => ({ id: d.id, ...d.data() }));
-      $("secBannedCount").textContent = String(bannedUsersList.length);
-      $("secBannedAccountsList").innerHTML = bannedUsersList.map((b) => `<div class="mini-row banned"><span>${b.email || b.id}</span></div>`).join("") || `<p class="empty-msg">لا يوجد محظورون.</p>`;
-    }, () => {});
+    // Admin-only listeners: do not request private account lists for ordinary visitors.
+    let adminUsersUnsub = null, adminBansUnsub = null;
+    function syncAdminPrivateListeners() {
+      if (isAdmin && !adminUsersUnsub) {
+        adminUsersUnsub = onSnapshot(collection(db, "registered_users"), (s) => {
+          registeredUsersSnapshot = s.docs.map((d) => ({ uid: d.id, ...d.data() }));
+          $("secTotalUsersCount").textContent = String(registeredUsersSnapshot.length);
+          $("secOnlineCount").textContent = String(registeredUsersSnapshot.filter((u) => u.online).length);
+          $("secRegisteredAccountsList").innerHTML = registeredUsersSnapshot.map((u) => `<div class="mini-row"><span>${escapeHTML(u.displayName || "عضو")} (${escapeHTML(u.email || "")})</span></div>`).join("");
+        }, (err) => showActionError(err, "تعذر تحميل قائمة الأعضاء"));
+        adminBansUnsub = onSnapshot(collection(db, "banned_users"), (s) => {
+          bannedUsersList = s.docs.map((d) => ({ id: d.id, ...d.data() }));
+          $("secBannedCount").textContent = String(bannedUsersList.length);
+          $("secBannedAccountsList").innerHTML = bannedUsersList.map((b) => `<div class="mini-row banned"><span>${escapeHTML(b.email || b.id)}</span></div>`).join("") || `<p class="empty-msg">لا يوجد محظورون.</p>`;
+        }, (err) => showActionError(err, "تعذر تحميل قائمة المحظورين"));
+      } else if (!isAdmin) {
+        adminUsersUnsub?.(); adminUsersUnsub = null;
+        adminBansUnsub?.(); adminBansUnsub = null;
+        registeredUsersSnapshot = []; bannedUsersList = [];
+      }
+    }
     $("manualBanForm").addEventListener("submit", async (e) => {
       e.preventDefault(); if (!isAdmin) return;
       const email = $("manualBanEmailInput").value.trim().toLowerCase();
@@ -2129,7 +2186,7 @@ UID: ${uid}
 
   <script>
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=3').catch(() => {}));
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=4').catch((err) => console.warn('Service worker registration failed:', err)));
     }
   </script>
 
