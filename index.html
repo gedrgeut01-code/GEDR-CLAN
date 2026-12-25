@@ -1439,6 +1439,23 @@
 
     // Helpers
     const $ = (id) => document.getElementById(id);
+
+    let splashDone = false;
+    function hideSplash() {
+      if (splashDone) return;
+      splashDone = true;
+      clearTimeout(splashFallback);
+      const sp = $("bootSplash");
+      if (sp) sp.classList.add("hidden");
+    }
+    const splashFallback = setTimeout(() => {
+      hideSplash();
+      if (!currentUser && !isGuest) {
+        $("appView")?.classList.add("hidden");
+        $("loginView")?.classList.remove("hidden");
+      }
+    }, 2500);
+
     const allScreens = [
       "homePage", "tournamentsPage", "leaderboardPage", "redeemCodesPage", "accountPage",
       "newsPage", "pollsPage", "contestPage", "tryoutPage", "hallOfFamePage",
@@ -1573,7 +1590,7 @@
       if (auth.currentUser) await signOut(auth).catch(() => {});
       $("appView").classList.add("hidden");
       $("loginView").classList.remove("hidden");
-      $("bootSplash").classList.add("hidden");
+      hideSplash();
       showErr("تم حظر حسابك نهائياً من تطبيق GEDR FIRE.");
       if (info?.reason) { $("bannedReasonBox").textContent = "السبب: " + info.reason; $("bannedReasonBox").classList.remove("hidden"); }
     }
@@ -1590,14 +1607,18 @@
       await handleGoogleSignIn();
     });
 
-    await setPersistence(auth, browserLocalPersistence).catch(() => {});
-    try {
-      const rr = await getRedirectResult(auth);
-      if (rr?.user) {
-        const b = await checkBan(rr.user);
-        if (b) await kickBanned(rr.user, b); else localStorage.removeItem(DEVICE_BAN_FLAG);
-      }
-    } catch {}
+    (async () => {
+      try {
+        await setPersistence(auth, browserLocalPersistence);
+      } catch {}
+      try {
+        const rr = await getRedirectResult(auth);
+        if (rr?.user) {
+          const b = await checkBan(rr.user);
+          if (b) await kickBanned(rr.user, b); else localStorage.removeItem(DEVICE_BAN_FLAG);
+        }
+      } catch {}
+    })();
 
     async function handleGoogleSignIn() {
       clearErr();
@@ -1655,12 +1676,12 @@
       isAdmin = Boolean(currentUser && email === ADMIN_EMAIL.toLowerCase());
       const maint = portalSettings.maintenanceMode === "on" && !isAdmin;
       $("maintenanceView").classList.toggle("hidden", !maint);
-      if (maint) { $("loginView").classList.add("hidden"); $("appView").classList.add("hidden"); $("bootSplash").classList.add("hidden"); return; }
+      if (maint) { $("loginView").classList.add("hidden"); $("appView").classList.add("hidden"); hideSplash(); return; }
 
       if (currentUser || isGuest) {
         $("loginView").classList.add("hidden");
         $("appView").classList.remove("hidden");
-        $("bootSplash").classList.add("hidden");
+        hideSplash();
 
         if (currentUser) {
           const nm = getNick(currentUser.uid) || currentUser.displayName || currentUser.email;
@@ -1704,23 +1725,29 @@
       } else {
         $("appView").classList.add("hidden");
         $("loginView").classList.remove("hidden");
-        $("bootSplash").classList.add("hidden");
+        hideSplash();
       }
       renderLeaderboards();
       renderRoster();
     }
 
     onAuthStateChanged(auth, async (user) => {
-      if (user) {
-        const b = await checkBan(user);
-        if (b) { await kickBanned(user, b); return; }
-        currentUser = user; isGuest = false;
-        startPresence(user);
-      } else {
+      try {
+        if (user) {
+          const b = await checkBan(user);
+          if (b) { await kickBanned(user, b); return; }
+          currentUser = user; isGuest = false;
+          startPresence(user);
+        } else {
+          currentUser = null;
+          isGuest = localStorage.getItem("gedr_guest_mode") === "1" && localStorage.getItem(DEVICE_BAN_FLAG) !== "1";
+        }
+      } catch {
         currentUser = null;
         isGuest = localStorage.getItem("gedr_guest_mode") === "1" && localStorage.getItem(DEVICE_BAN_FLAG) !== "1";
       }
       syncUI();
+      hideSplash();
     });
 
     // Public counters
