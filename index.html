@@ -951,6 +951,7 @@
       </div>
 
       <div id="tournamentsList" class="app-card"><p class="empty-msg">جاري تحميل البطولات...</p></div>
+      <div id="adminBracketBuilder" class="app-card hidden"><strong style="color:var(--gold-bright);">إنشاء جدول بطولة / فعالية</strong><input id="bracketTitleInput" placeholder="اسم المشروع" style="margin-top:8px;" /><select id="bracketProjectTypeInput" style="margin-top:8px;"><option value="بطولة">بطولة</option><option value="فعاليات">فعاليات</option></select><select id="bracketSizeInput" style="margin-top:8px;"><option value="8">8 مشاركين</option><option value="16">16 مشاركاً</option><option value="32">32 مشاركاً</option></select><button id="buildBracketBtn" class="btn btn-outline btn-block btn-sm" type="button" style="margin-top:8px;">إنشاء الخانات</button><div id="bracketBuilderSlots" style="margin-top:10px;"></div><button id="saveBracketProjectBtn" class="btn btn-gold btn-block btn-sm" type="button" style="margin-top:8px;">حفظ الجدول</button></div><div id="bracketProjectsList"></div>
 
       <div class="app-card">
         <strong style="color:var(--gold-bright);">🗂️ جدول المواجهات (Bracket)</strong>
@@ -1095,6 +1096,7 @@
             <select id="newsCategoryInput"><option value="بطولات">بطولات</option><option value="قرارات إدارية">قرارات إدارية</option><option value="تحديثات">تحديثات</option><option value="فعاليات">فعاليات</option></select>
           </div>
           <div class="form-group"><textarea id="newsBodyInput" placeholder="تفاصيل الخبر..." required></textarea></div>
+          <div class="form-group"><label class="field-label">صورة الخبر (اختياري):</label><input id="newsImageInput" type="file" accept="image/*" /></div>
           <div class="form-group"><label class="checkbox-row"><input id="newsPinnedInput" type="checkbox" /><span>تثبيت في أعلى الرئيسية</span></label></div>
           <button class="btn btn-gold btn-block btn-sm" type="submit">نشر الخبر</button>
         </form>
@@ -1117,6 +1119,7 @@
           <div class="form-group"><input id="pollOption2Input" type="text" placeholder="الخيار 2 (إجباري)" required /></div>
           <div class="form-group"><input id="pollOption3Input" type="text" placeholder="الخيار 3 (اختياري)" /></div>
           <div class="form-group"><input id="pollOption4Input" type="text" placeholder="الخيار 4 (اختياري)" /></div>
+          <div class="form-group"><label class="field-label">مدة التصويت بالساعات:</label><input id="pollDurationInput" type="number" min="1" max="720" value="24" required /></div>
           <button class="btn btn-gold btn-block btn-sm" type="submit">نشر التصويت</button>
         </form>
       </div>
@@ -1211,6 +1214,7 @@
         <h2 class="screen-title">👑 قاعة الأساطير</h2>
         <button class="btn btn-dark btn-sm" type="button" data-open="homePage">رجوع</button>
       </div>
+      <div id="adminHallControls" class="app-card hidden"><button id="toggleCreateHallBtn" class="btn btn-outline btn-sm btn-block" type="button">+ إضافة أسطورة</button><form id="createHallForm" class="hidden" style="margin-top:10px;"><input id="hallTitleInput" type="text" placeholder="اسم الإنجاز / الأسطورة" required /><textarea id="hallDescInput" placeholder="تفاصيل الإنجاز..." required style="margin-top:8px;"></textarea><input id="hallImageInput" type="file" accept="image/*" style="margin-top:8px;" /><button class="btn btn-gold btn-block btn-sm" type="submit" style="margin-top:8px;">نشر الإنجاز</button></form></div>
       <div class="stats-strip">
         <div class="stat-pill"><span id="hallWinsStat" class="stat-pill-val">0</span><span class="stat-pill-lbl">انتصارات</span></div>
         <div class="stat-pill"><span id="hallTitlesStat" class="stat-pill-val">0</span><span class="stat-pill-lbl">بطولات</span></div>
@@ -1234,6 +1238,7 @@
         <button id="calcGloryBtn" class="btn btn-outline btn-sm btn-block" style="margin-top:8px;" type="button">احسب الفارق</button>
         <div id="calcGloryOut" class="notice-box hidden" style="margin-top:8px;margin-bottom:0;"></div>
       </div>
+      <div id="adminRulesControls" class="app-card hidden"><strong style="color:var(--gold-bright);">إدارة قواعد المسابقات</strong><form id="ruleForm" style="margin-top:8px;"><input id="ruleTitleInput" placeholder="عنوان القاعدة (مثال: الأسلحة الممنوعة)" required /><input id="ruleCompetitionInput" placeholder="اسم البطولة / الفعالية" required style="margin-top:7px;" /><textarea id="ruleItemsInput" placeholder="العناصر، كل عنصر في سطر مستقل" required style="margin-top:7px;"></textarea><button class="btn btn-gold btn-block btn-sm" type="submit" style="margin-top:7px;">إضافة / حفظ القاعدة</button></form></div><div id="competitionRulesList"></div>
       <div class="app-card">
         <strong style="color:var(--gold-bright);">🎲 قرعة وتقسيم سكوادات</strong>
         <textarea id="randomPoolInput" style="margin-top:8px;min-height:70px;" placeholder="الأسماء (سطر لكل اسم أو فاصلة)"></textarea>
@@ -1457,8 +1462,9 @@
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
     import {
       getFirestore, collection, addDoc, deleteDoc, doc, setDoc, getDoc,
-      onSnapshot, query, orderBy, serverTimestamp, updateDoc, runTransaction
+      onSnapshot, query, orderBy, serverTimestamp, updateDoc, runTransaction, getDocs
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { getStorage, ref as storageRef, uploadBytes, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
 
     const ADMIN_EMAIL = "gedrgeut01@gmail.com";
     const ADMIN_WHATSAPP = "213784697227";
@@ -1477,6 +1483,7 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
+    const cloudStorage = getStorage(app);
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: "select_account" });
 
@@ -1499,6 +1506,15 @@
       console.error("GEDR action error:", err);
       showToast(fallback);
     };
+    async function uploadPortalImage(file, folder) {
+      if (!file) return "";
+      if (!file.type.startsWith("image/")) throw new Error("الملف ليس صورة");
+      if (file.size > 5 * 1024 * 1024) throw new Error("حجم الصورة يتجاوز 5 ميغابايت");
+      const safeName = `${Date.now()}_${Math.random().toString(36).slice(2)}_${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+      const r = storageRef(cloudStorage, `${folder}/${safeName}`);
+      await uploadBytes(r, file); return await getDownloadURL(r);
+    }
+    const displayDate = (v) => { const d = v?.toDate ? v.toDate() : (typeof v === "number" ? new Date(v) : (v ? new Date(v) : null)); return d && !Number.isNaN(d.getTime()) ? d.toLocaleString("ar-DZ") : "غير محدد"; };
 
     let splashDone = false;
     function hideSplash() {
@@ -1785,6 +1801,10 @@
         $("adminBracketControls").classList.toggle("hidden", !isAdmin);
         $("adminClanLeaderboardEditor").classList.toggle("hidden", !isAdmin);
         $("adminContestLeaderboardEditor").classList.toggle("hidden", !isAdmin);
+        $("adminHallControls").classList.toggle("hidden", !isAdmin);
+        $("adminRulesControls").classList.toggle("hidden", !isAdmin);
+        $("adminBracketBuilder").classList.toggle("hidden", !isAdmin);
+        if (isAdmin && !storage.get("gedr_default_rules_seeded")) { storage.set("gedr_default_rules_seeded","1"); [["weapons_banned","الأسلحة الممنوعة"],["weapons_allowed","الأسلحة المسموحة"],["characters_banned","الشخصيات الممنوعة"],["characters_allowed","الشخصيات المسموحة"]].forEach(([id,title])=>setDoc(doc(db,"competition_rules",id),{title,competition:"قواعد عامة",items:[],createdAt:serverTimestamp()},{merge:true}).catch(()=>{})); }
         $("rosterAdminColHead").classList.toggle("hidden", !isAdmin);
 
         if (isAdmin && !redeemUnsub) {
@@ -1934,95 +1954,106 @@
       $("clanLeaderboardTableBody").innerHTML = clanTop3.map((x, i) => `<tr><td>${i + 1}</td><td>${escapeHTML(x.name || "لا يوجد")}</td><td style="color:var(--gold-bright);">${x.points || 0}</td></tr>`).join("");
       $("contestLeaderboardTableBody").innerHTML = contestTop3.map((x, i) => `<tr><td>${i + 1}</td><td>${escapeHTML(x.name || "لا يوجد")}</td><td style="color:var(--gold-bright);">${x.points || 0}</td></tr>`).join("");
     }
-    onSnapshot(doc(db, "leaderboards", "clan"), (s) => { clanTop3 = s.exists() ? (s.data().slots || clanTop3) : clanTop3; renderLeaderboards(); }, () => {});
-    onSnapshot(doc(db, "leaderboards", "contest"), (s) => { contestTop3 = s.exists() ? (s.data().slots || contestTop3) : contestTop3; renderLeaderboards(); }, () => {});
+    function renderLeaderboardEditors() {
+      [["clan", clanTop3, "adminClanRankRows", "قلوري"], ["contest", contestTop3, "adminContestRankRows", "النقاط"]].forEach(([kind, rows, target, unit]) => {
+        $(target).innerHTML = rows.map((r,i) => `<div class="grid-2" style="margin-top:7px;"><input data-lb-name="${kind}" data-index="${i}" value="${escapeHTML(r.name || "")}" placeholder="المركز ${i+1}"/><input data-lb-points="${kind}" data-index="${i}" type="number" value="${safeNumber(r.points)}" placeholder="${unit}"/></div>`).join("") + `<button class="btn btn-gold btn-sm btn-block" data-save-lb="${kind}" style="margin-top:8px;" type="button">حفظ ${kind === "clan" ? "متصدري الكلان" : "متصدري المسابقات"}</button>`;
+      });
+    }
+    document.addEventListener("click", async (e) => {
+      const b = e.target.closest("[data-save-lb]"); if (!b || !isAdmin) return;
+      const kind = b.dataset.saveLb, target = kind === "clan" ? "adminClanRankRows" : "adminContestRankRows";
+      const rows = [0,1,2].map(i => ({ name: $(target).querySelector(`[data-lb-name="${kind}"][data-index="${i}"]`)?.value.trim() || "", points: safeNumber($(target).querySelector(`[data-lb-points="${kind}"][data-index="${i}"]`)?.value) }));
+      try { await setDoc(doc(db,"leaderboards",kind),{slots:rows,updatedAt:serverTimestamp()},{merge:true}); showToast("تم حفظ المتصدرين"); } catch(err) { showActionError(err,"تعذر حفظ المتصدرين؛ تحقق من صلاحيات Firestore"); }
+    });
+    onSnapshot(doc(db, "leaderboards", "clan"), (s) => { clanTop3 = s.exists() ? (s.data().slots || clanTop3) : clanTop3; renderLeaderboards(); renderLeaderboardEditors(); }, () => {});
+    onSnapshot(doc(db, "leaderboards", "contest"), (s) => { contestTop3 = s.exists() ? (s.data().slots || contestTop3) : contestTop3; renderLeaderboards(); renderLeaderboardEditors(); }, () => {});
 
-    // News & Polls
+    // News, reactions, comments and polls
+    const commentUnsubs = new Map();
+    let editingNewsId = null, editingHallId = null, editingPollId = null;
     $("toggleCreateNewsBtn").addEventListener("click", () => $("createNewsForm").classList.toggle("hidden"));
     $("createNewsForm").addEventListener("submit", async (e) => {
       e.preventDefault(); if (!isAdmin) return;
-      await addDoc(collection(db, "news"), {
-        title: $("newsTitleInput").value.trim(), category: $("newsCategoryInput").value,
-        body: $("newsBodyInput").value.trim(), pinned: $("newsPinnedInput").checked,
-        likesCount: 0, funnyCount: 0, fireCount: 0, createdAt: serverTimestamp()
-      });
-      e.target.reset(); $("createNewsForm").classList.add("hidden"); showToast("تم نشر الخبر");
+      try {
+        const file = $("newsImageInput").files[0];
+        const imageUrl = file ? await uploadPortalImage(file,"news") : "";
+        const data = { title: cleanText($("newsTitleInput").value,100), category: $("newsCategoryInput").value, body: cleanText($("newsBodyInput").value,4000), pinned: $("newsPinnedInput").checked, updatedAt: serverTimestamp() };
+        if (editingNewsId) await updateDoc(doc(db,"news",editingNewsId),{...data,...(imageUrl ? {imageUrl}: {})});
+        else await addDoc(collection(db,"news"),{...data,imageUrl,reactions:{},createdAt:serverTimestamp()});
+        editingNewsId=null; e.target.reset(); $("createNewsForm").classList.add("hidden"); showToast("تم حفظ الخبر");
+      } catch(err) { showActionError(err,"تعذر نشر الخبر أو رفع الصورة؛ تحقق من Firebase Storage والصلاحيات"); }
     });
-    onSnapshot(query(collection(db, "news"), orderBy("createdAt", "desc")), (s) => {
-      latestNewsDocs = s.docs.map((d) => ({ id: d.id, ...d.data() }));
-      $("newsCountBadge").textContent = `${latestNewsDocs.length} خبر`;
-      const pin = latestNewsDocs.find((x) => x.pinned);
-      $("pinnedNewsBanner").classList.toggle("hidden", !pin);
-      if (pin) $("pinnedNewsBanner").textContent = `📌 ${pin.title}: ${pin.body}`;
-      $("newsList").innerHTML = latestNewsDocs.map((n) => `
-        <article class="post-item">
-          <div class="post-top"><div class="post-title">${n.pinned ? "📌 " : ""}${escapeHTML(n.title)}</div><span class="t-chip">${escapeHTML(n.category || "تحديثات")}</span></div>
-          <p style="font-size:0.86rem;color:#e2e8f0;line-height:1.6;">${escapeHTML(n.body)}</p>
-        </article>
-      `).join("") || `<p class="empty-msg">لا توجد أخبار حالياً.</p>`;
-    }, () => {});
+    function renderReactionButtons(reactions={}, type, id, parentType="news", commentId="") {
+      const mine = currentUser ? reactions[currentUser.uid] : "";
+      const ups = Object.values(reactions).filter(x=>x==="up").length, downs=Object.values(reactions).filter(x=>x==="down").length;
+      return `<div class="reactions-row" style="grid-template-columns:repeat(2,1fr);"><button class="reaction-btn ${mine==="up"?"active":""}" data-react-type="${type}" data-react-parent="${parentType}" data-react-id="${id}" ${commentId?`data-comment-id="${commentId}"`:""} data-react="up">👍 <span>${ups}</span></button><button class="reaction-btn ${mine==="down"?"active":""}" data-react-type="${type}" data-react-parent="${parentType}" data-react-id="${id}" ${commentId?`data-comment-id="${commentId}"`:""} data-react="down">👎 <span>${downs}</span></button></div>`;
+    }
+    async function toggleReaction(type,id,value,commentId="") {
+      if (!requireGoogle()) return;
+      const parentType=(type==="hall"||type==="achievements")?"achievements":"news"; const target = commentId ? doc(db,parentType,id,"comments",commentId) : doc(db,parentType,id);
+      try { await runTransaction(db,async tx=>{ const snap=await tx.get(target); if(!snap.exists()) throw new Error("المنشور غير موجود"); const reactions={...(snap.data().reactions||{})}; if(reactions[currentUser.uid]===value) delete reactions[currentUser.uid]; else reactions[currentUser.uid]=value; tx.update(target,{reactions}); }); }
+      catch(err){showActionError(err,"تعذر تسجيل التفاعل");}
+    }
+    async function loadComments(postId, host, parentType="news") {
+      const key=parentType+":"+postId; commentUnsubs.get(key)?.();
+      const unsub=onSnapshot(query(collection(db,parentType,postId,"comments"),orderBy("createdAt","asc")),snap=>{
+        host.innerHTML=snap.docs.map(d=>{const c=d.data();return `<div class="mini-row" style="display:block;margin-top:6px;"><div><b>${escapeHTML(c.name||"عضو")}</b>: ${escapeHTML(c.body)}</div>${renderReactionButtons(c.reactions||{},"comment",postId,parentType,d.id)}</div>`}).join("")||`<p class="empty-msg">لا توجد تعليقات بعد.</p>`;
+      },()=>{}); commentUnsubs.set(key,unsub);
+    }
+    onSnapshot(query(collection(db,"news"),orderBy("createdAt","desc")),snap=>{
+      latestNewsDocs=snap.docs.map(d=>({id:d.id,...d.data()})); $("newsCountBadge").textContent=`${latestNewsDocs.length} خبر`;
+      const pin=latestNewsDocs.find(x=>x.pinned); $("pinnedNewsBanner").classList.toggle("hidden",!pin); if(pin) $("pinnedNewsBanner").textContent=`📌 ${pin.title}: ${pin.body}`;
+      $("newsList").innerHTML=latestNewsDocs.map(n=>`<article class="post-item" data-news-card="${n.id}"><div class="post-top"><div class="post-title">${n.pinned?"📌 ":""}${escapeHTML(n.title)}</div><span class="t-chip">${escapeHTML(n.category||"تحديثات")}</span></div>${n.imageUrl?`<img src="${escapeHTML(n.imageUrl)}" alt="صورة الخبر" style="width:100%;max-height:320px;object-fit:contain;border-radius:12px;margin:8px 0;"/>`:""}<p style="font-size:.86rem;color:#e2e8f0;line-height:1.7;white-space:pre-wrap;">${escapeHTML(n.body)}</p>${renderReactionButtons(n.reactions||{},"news",n.id,"news")}<div style="margin-top:10px;"><input data-comment-input="${n.id}" placeholder="اكتب تعليقاً..."/><button class="btn btn-outline btn-sm" data-add-comment="${n.id}" style="margin-top:6px;">إرسال التعليق</button><div id="comments-${n.id}"></div></div>${isAdmin?`<div class="grid-2" style="margin-top:8px;"><button class="btn btn-outline btn-sm" data-edit-news="${n.id}">تعديل</button><button class="btn btn-danger btn-sm" data-delete-news="${n.id}">حذف</button></div>`:""}</article>`).join("")||`<p class="empty-msg">لا توجد أخبار حالياً.</p>`;
+      latestNewsDocs.forEach(n=>{const h=$("comments-"+n.id);if(h)loadComments(n.id,h);});
+    },err=>showActionError(err,"تعذر تحميل الأخبار"));
+    document.addEventListener("click",async e=>{
+      const react=e.target.closest("[data-react]"); if(react){toggleReaction(react.dataset.reactParent||"news",react.dataset.reactId,react.dataset.react,react.dataset.commentId||"");return;}
+      const add=e.target.closest("[data-add-comment]"); if(add){if(!requireGoogle())return;const id=add.dataset.addComment,parent=add.dataset.commentParent||"news",inp=document.querySelector(`[data-comment-input="${id}"][data-comment-parent="${parent}"]`)||document.querySelector(`[data-comment-input="${id}"]`),body=cleanText(inp?.value,1000);if(!body)return;try{await addDoc(collection(db,parent,id,"comments"),{body,userId:currentUser.uid,name:getNick(currentUser.uid)||currentUser.displayName||"عضو",reactions:{},createdAt:serverTimestamp()});inp.value="";}catch(err){showActionError(err,"تعذر إرسال التعليق");}return;}
+      const edit=e.target.closest("[data-edit-news]");if(edit&&isAdmin){const n=latestNewsDocs.find(x=>x.id===edit.dataset.editNews);if(!n)return;editingNewsId=n.id;$("newsTitleInput").value=n.title||"";$("newsCategoryInput").value=n.category||"تحديثات";$("newsBodyInput").value=n.body||"";$("newsPinnedInput").checked=!!n.pinned;$("createNewsForm").classList.remove("hidden");openScreen("newsPage");window.scrollTo({top:0,behavior:"smooth"});return;}
+      const del=e.target.closest("[data-delete-news]");if(del&&isAdmin&&confirm("حذف هذا الخبر وجميع تعليقاته؟")){try{const comments=await getDocs(collection(db,"news",del.dataset.deleteNews,"comments"));for(const c of comments.docs)await deleteDoc(c.ref);await deleteDoc(doc(db,"news",del.dataset.deleteNews));showToast("تم حذف الخبر");}catch(err){showActionError(err,"تعذر حذف الخبر");}}
+    });
 
-    $("toggleCreatePollBtn").addEventListener("click", () => $("createPollForm").classList.toggle("hidden"));
-    $("createPollForm").addEventListener("submit", async (e) => {
-      e.preventDefault(); if (!isAdmin) return;
-      const opts = ["pollOption1Input","pollOption2Input","pollOption3Input","pollOption4Input"]
-        .map((id) => $(id).value.trim()).filter(Boolean).map((label, idx) => ({ id: "opt_" + idx, label, votes: 0 }));
-      await addDoc(collection(db, "polls"), { question: $("pollQuestionInput").value.trim(), options: opts, createdAt: serverTimestamp() });
-      e.target.reset(); $("createPollForm").classList.add("hidden"); showToast("تم نشر التصويت");
+    $("toggleCreatePollBtn").addEventListener("click",()=>$("createPollForm").classList.toggle("hidden"));
+    $("createPollForm").addEventListener("submit",async e=>{e.preventDefault();if(!isAdmin)return;try{const oldPoll=editingPollId?latestPollDocs.find(x=>x.id===editingPollId):null;const opts=["pollOption1Input","pollOption2Input","pollOption3Input","pollOption4Input"].map(id=>$(id).value.trim()).filter(Boolean).map((label,idx)=>({id:oldPoll?.options?.[idx]?.id||("opt_"+idx),label,votes:0}));const duration=Math.max(1,Math.min(720,safeNumber($("pollDurationInput").value,24)));const data={question:cleanText($("pollQuestionInput").value,250),options:opts,durationHours:duration,endsAt:Date.now()+duration*3600000,updatedAt:serverTimestamp()};if(editingPollId){const validIds=new Set(opts.map(o=>o.id));const voters=Object.fromEntries(Object.entries(oldPoll?.votesByUser||{}).filter(([,v])=>validIds.has(v)));await updateDoc(doc(db,"polls",editingPollId),{...data,votesByUser:voters});}else await addDoc(collection(db,"polls"),{...data,votesByUser:{},createdAt:serverTimestamp()});editingPollId=null;e.target.reset();$("pollDurationInput").value="24";$("createPollForm").classList.add("hidden");showToast("تم حفظ التصويت");}catch(err){showActionError(err,"تعذر حفظ التصويت");}});
+    function renderPolls() {
+      $("pollsCountBadge").textContent=`${latestPollDocs.length} تصويت`;
+      $("pollsList").innerHTML=latestPollDocs.map(p=>{
+        const ended=!!p.endsAt&&Date.now()>=Number(p.endsAt);
+        const votes=p.votesByUser||{};
+        const counts=(p.options||[]).map(o=>({...o,votes:Object.values(votes).filter(v=>v===o.id).length+(!p.votesByUser?safeNumber(o.votes):0)}));
+        const totalLegacy=!p.votesByUser?(p.options||[]).reduce((a,o)=>a+safeNumber(o.votes),0):0;
+        const total=Object.keys(votes).length+totalLegacy;
+        const max=Math.max(0,...counts.map(o=>o.votes));
+        const mine=currentUser?votes[currentUser.uid]:"";
+        const winners=counts.filter(o=>o.votes===max&&max>0);
+        return `<div class="post-item"><div class="post-title">${escapeHTML(p.question)}</div><div class="t-chip" style="margin:6px 0;">النشر: ${displayDate(p.createdAt)} | الانتهاء: ${displayDate(p.endsAt)}</div>${ended?`<div class="notice-box">انتهى التصويت ${winners.length?`— 👑 الفائز: ${winners.map(o=>escapeHTML(o.label)).join(" / ")}`:"— لا توجد أصوات"}</div>`:""}${counts.map(o=>`<button class="poll-option ${mine===o.id?"voted":""}" data-poll-vote="${p.id}" data-option="${o.id}" ${ended?"disabled":""}><span>${escapeHTML(o.label)} ${ended&&o.votes===max&&max>0?"👑":""}</span><span>${o.votes} (${total?Math.round(o.votes/total*100):0}%)</span></button>`).join("")}${isAdmin?`<div class="grid-2" style="margin-top:8px;"><button class="btn btn-outline btn-sm" data-edit-poll="${p.id}">تعديل</button><button class="btn btn-danger btn-sm" data-delete-poll="${p.id}">حذف</button></div>`:""}</div>`;
+      }).join("")||`<p class="empty-msg">لا توجد تصويتات حالياً.</p>`;
+    }
+    onSnapshot(query(collection(db,"polls"),orderBy("createdAt","desc")),snap=>{latestPollDocs=snap.docs.map(d=>({id:d.id,...d.data()}));renderPolls();},err=>showActionError(err,"تعذر تحميل التصويتات"));
+    // Refresh the expiry state without requiring a new database write or page reload.
+    setInterval(renderPolls, 30000);
+    document.addEventListener("click",async e=>{const v=e.target.closest("[data-poll-vote]");if(v){if(!requireGoogle())return;if(portalSettings.pollsStatus==="closed"){showToast("التصويتات مغلقة حالياً");return;}const id=v.dataset.pollVote,opt=v.dataset.option;try{await runTransaction(db,async tx=>{const r=doc(db,"polls",id),snap=await tx.get(r);if(!snap.exists())throw new Error("missing");const d=snap.data();if(d.endsAt&&Date.now()>=d.endsAt)throw new Error("ended");if(!(d.options||[]).some(o=>o.id===opt))throw new Error("option");const voters={...(d.votesByUser||{})};voters[currentUser.uid]=opt;tx.update(r,{votesByUser:voters});});showToast("تم تسجيل اختيارك");}catch(err){showActionError(err,err.message==="ended"?"انتهى التصويت":"تعذر تسجيل التصويت");}return;}
+      const ed=e.target.closest("[data-edit-poll]");if(ed&&isAdmin){const p=latestPollDocs.find(x=>x.id===ed.dataset.editPoll);if(!p)return;editingPollId=p.id;$("createPollForm").reset();$("pollQuestionInput").value=p.question||"";(p.options||[]).forEach((o,i)=>{if($("pollOption"+(i+1)+"Input"))$("pollOption"+(i+1)+"Input").value=o.label;});$("pollDurationInput").value=p.durationHours||24;$("createPollForm").classList.remove("hidden");return;}
+      const de=e.target.closest("[data-delete-poll]");if(de&&isAdmin&&confirm("حذف التصويت؟")){try{await deleteDoc(doc(db,"polls",de.dataset.deletePoll));showToast("تم حذف التصويت");}catch(err){showActionError(err,"تعذر حذف التصويت");}}
     });
-    onSnapshot(query(collection(db, "polls"), orderBy("createdAt", "desc")), (s) => {
-      latestPollDocs = s.docs.map((d) => ({ id: d.id, ...d.data() }));
-      $("pollsCountBadge").textContent = `${latestPollDocs.length} تصويت`;
-      $("pollsList").innerHTML = "";
-      latestPollDocs.forEach((p) => {
-        const card = document.createElement("div");
-        card.className = "post-item";
-        card.innerHTML = `<div class="post-title">${escapeHTML(p.question)}</div>`;
-        const total = (p.options || []).reduce((a, b) => a + safeNumber(b.votes), 0);
-        const voted = storage.get("voted_poll_" + p.id);
-        (p.options || []).forEach((o) => {
-          const b = document.createElement("button");
-          b.type = "button";
-          b.className = "poll-option" + (voted === o.id ? " voted" : "");
-          const pct = total ? Math.round((safeNumber(o.votes) / total) * 100) : 0;
-          b.innerHTML = `<span>${escapeHTML(o.label)}</span><span>${safeNumber(o.votes)} (${pct}%)</span>`;
-          b.addEventListener("click", async () => {
-            if (!requireGoogle() || voted) return;
-            if (portalSettings.pollsStatus === "closed") { showToast("التصويتات مغلقة حالياً"); return; }
-            if (!Array.isArray(p.options) || !p.options.some((x) => x.id === o.id)) return;
-            const next = p.options.map((x) => x.id === o.id ? { ...x, votes: safeNumber(x.votes) + 1 } : x);
-            await updateDoc(doc(db, "polls", p.id), { options: next });
-            storage.set("voted_poll_" + p.id, o.id);
-            showToast("تم التصويت");
-          });
-          card.appendChild(b);
-        });
-        $("pollsList").appendChild(card);
-      });
-    }, () => {});
 
     // Tournaments
     $("toggleCreateTournamentBtn").addEventListener("click", () => $("createTournamentForm").classList.toggle("hidden"));
     $("createTournamentForm").addEventListener("submit", async (e) => {
       e.preventDefault(); if (!isAdmin) return;
-      await addDoc(collection(db, "tournaments"), {
-        title: $("tourTitleInput").value.trim(), mode: $("tourModeInput").value,
-        prize: $("tourPrizeInput").value.trim(), startTime: $("tourDateInput").value,
-        status: $("tourStatusInput").value, notes: $("tourNotesInput").value.trim(), createdAt: serverTimestamp()
-      });
-      e.target.reset(); $("createTournamentForm").classList.add("hidden"); showToast("تم نشر البطولة");
+      const data={title:$("tourTitleInput").value.trim(),mode:$("tourModeInput").value,prize:$("tourPrizeInput").value.trim(),startTime:$("tourDateInput").value,status:$("tourStatusInput").value,notes:$("tourNotesInput").value.trim(),updatedAt:serverTimestamp()};
+      if(e.target.dataset.editId){await updateDoc(doc(db,"tournaments",e.target.dataset.editId),data);delete e.target.dataset.editId;}else await addDoc(collection(db,"tournaments"),{...data,createdAt:serverTimestamp()});
+      e.target.reset(); $("createTournamentForm").classList.add("hidden"); showToast("تم حفظ البطولة");
     });
     onSnapshot(query(collection(db, "tournaments"), orderBy("createdAt", "desc")), (s) => {
       latestTournamentDocs = s.docs.map((d) => ({ id: d.id, ...d.data() }));
       $("tournamentsCountBadge").textContent = `${latestTournamentDocs.length} بطولة`;
       $("tournamentsList").innerHTML = latestTournamentDocs.map((t) => `
-        <div class="post-item">
-          <div class="post-top"><div class="post-title">${escapeHTML(t.title)}</div><span class="t-chip">${escapeHTML(t.status)}</span></div>
-          <div style="font-size:0.8rem;color:var(--muted);">المود: ${escapeHTML(t.mode)} | الجائزة: ${escapeHTML(t.prize)}</div>
-        </div>
+        <div class="post-item"><div class="post-top"><div class="post-title">${escapeHTML(t.title)}</div><span class="t-chip">${escapeHTML(t.status)}</span></div><div style="font-size:.8rem;color:var(--muted);">المود: ${escapeHTML(t.mode)} | الجائزة: ${escapeHTML(t.prize)}</div>${t.notes?`<p>${escapeHTML(t.notes)}</p>`:""}${isAdmin?`<div class="grid-2" style="margin-top:8px;"><button class="btn btn-outline btn-sm" data-edit-tour="${t.id}">تعديل</button><button class="btn btn-danger btn-sm" data-delete-tour="${t.id}">حذف</button></div>`:""}</div>
       `).join("") || `<p class="empty-msg">لا توجد بطولات حالياً.</p>`;
     }, () => {});
 
+    document.addEventListener("click",async e=>{const b=e.target.closest("[data-delete-tour]");if(b&&isAdmin&&confirm("حذف البطولة؟")){try{await deleteDoc(doc(db,"tournaments",b.dataset.deleteTour));showToast("تم الحذف");}catch(err){showActionError(err,"تعذر الحذف");}}const ed=e.target.closest("[data-edit-tour]");if(ed&&isAdmin){const t=latestTournamentDocs.find(x=>x.id===ed.dataset.editTour);if(!t)return;$("tourTitleInput").value=t.title||"";$("tourModeInput").value=t.mode||"سولو";$("tourPrizeInput").value=t.prize||"";$("tourDateInput").value=t.startTime||"";$("tourStatusInput").value=t.status||"مفتوح";$("tourNotesInput").value=t.notes||"";$("createTournamentForm").dataset.editId=t.id;$("createTournamentForm").classList.remove("hidden");}});
     // Bracket & Substitutes
     $("addBracketMatchBtn").addEventListener("click", async () => {
       if (!isAdmin) return;
@@ -2167,10 +2198,25 @@ UID: ${uid}
       $("hallTitlesStat").textContent = d.titles || 0;
       $("hallWinRateStat").textContent = d.winRate || "0%";
     }, () => {});
-    onSnapshot(query(collection(db, "achievements"), orderBy("createdAt", "desc")), (s) => {
-      latestAchievementDocs = s.docs.map((d) => ({ id: d.id, ...d.data() }));
-      $("achievementsList").innerHTML = latestAchievementDocs.map((a) => `<div class="post-item"><div class="post-title">🏅 ${escapeHTML(a.title)}</div><div style="font-size:0.84rem;color:var(--muted);">${escapeHTML(a.description)}</div></div>`).join("") || `<p class="empty-msg">لا توجد إنجازات بعد.</p>`;
-    }, () => {});
+    $("toggleCreateHallBtn").addEventListener("click",()=>$("createHallForm").classList.toggle("hidden"));
+    $("createHallForm").addEventListener("submit",async e=>{e.preventDefault();if(!isAdmin)return;try{const f=$("hallImageInput").files[0],imageUrl=f?await uploadPortalImage(f,"hall_of_fame"):"";const data={title:cleanText($("hallTitleInput").value,120),description:cleanText($("hallDescInput").value,3000),updatedAt:serverTimestamp()};if(editingHallId)await updateDoc(doc(db,"achievements",editingHallId),{...data,...(imageUrl?{imageUrl}:{})});else await addDoc(collection(db,"achievements"),{...data,imageUrl,reactions:{},createdAt:serverTimestamp()});editingHallId=null;e.target.reset();e.target.classList.add("hidden");showToast("تم حفظ إنجاز الأسطورة");}catch(err){showActionError(err,"تعذر نشر الإنجاز أو رفع الصورة؛ تحقق من Storage");}});
+    onSnapshot(query(collection(db,"achievements"),orderBy("createdAt","desc")),s=>{latestAchievementDocs=s.docs.map(d=>({id:d.id,...d.data()}));$("achievementsList").innerHTML=latestAchievementDocs.map(a=>`<article class="post-item"><div class="post-title">👑 ${escapeHTML(a.title)}</div>${a.imageUrl?`<img src="${escapeHTML(a.imageUrl)}" style="width:100%;max-height:320px;object-fit:contain;border-radius:12px;margin:8px 0;"/>`:""}<p style="white-space:pre-wrap;">${escapeHTML(a.description)}</p>${renderReactionButtons(a.reactions||{},"hall",a.id,"achievements")}<div style="margin-top:10px;"><input data-comment-input="${a.id}" data-comment-parent="achievements" placeholder="اكتب تعليقاً..."/><button class="btn btn-outline btn-sm" data-add-comment="${a.id}" data-comment-parent="achievements" style="margin-top:6px;">إرسال التعليق</button><div id="hall-comments-${a.id}"></div></div>${isAdmin?`<div class="grid-2" style="margin-top:8px;"><button class="btn btn-outline btn-sm" data-edit-hall="${a.id}">تعديل</button><button class="btn btn-danger btn-sm" data-delete-hall="${a.id}">حذف</button></div>`:""}</article>`).join("")||`<p class="empty-msg">لا توجد إنجازات بعد.</p>`;latestAchievementDocs.forEach(a=>{const host=$("hall-comments-"+a.id);if(host)loadComments(a.id,host,"achievements");});},err=>showActionError(err,"تعذر تحميل قاعة الأساطير"));
+    document.addEventListener("click",async e=>{const ed=e.target.closest("[data-edit-hall]");if(ed&&isAdmin){const a=latestAchievementDocs.find(x=>x.id===ed.dataset.editHall);if(!a)return;editingHallId=a.id;$("hallTitleInput").value=a.title||"";$("hallDescInput").value=a.description||"";$("createHallForm").classList.remove("hidden");return;}const de=e.target.closest("[data-delete-hall]");if(de&&isAdmin&&confirm("حذف إنجاز الأسطورة؟")){try{const comments=await getDocs(collection(db,"achievements",de.dataset.deleteHall,"comments"));for(const c of comments.docs)await deleteDoc(c.ref);await deleteDoc(doc(db,"achievements",de.dataset.deleteHall));showToast("تم الحذف");}catch(err){showActionError(err,"تعذر الحذف");}}});
+
+
+    // Competition rules: administrator manages, everyone reads
+    let latestRuleDocs=[];
+    $("ruleForm").addEventListener("submit",async e=>{e.preventDefault();if(!isAdmin)return;try{await addDoc(collection(db,"competition_rules"),{title:cleanText($("ruleTitleInput").value,100),competition:cleanText($("ruleCompetitionInput").value,100),items:$("ruleItemsInput").value.split("\n").map(x=>cleanText(x,120)).filter(Boolean),createdAt:serverTimestamp()});e.target.reset();showToast("تمت إضافة القاعدة");}catch(err){showActionError(err,"تعذر حفظ القاعدة");}});
+    onSnapshot(query(collection(db,"competition_rules"),orderBy("createdAt","desc")),s=>{latestRuleDocs=s.docs.map(d=>({id:d.id,...d.data()}));$("competitionRulesList").innerHTML=latestRuleDocs.map(r=>`<div class="app-card"><div class="post-title">${escapeHTML(r.title)}</div><div class="t-chip">${escapeHTML(r.competition||"")}</div><ol style="margin:8px 22px;">${(r.items||[]).map(x=>`<li>${escapeHTML(x)}</li>`).join("")}</ol>${isAdmin?`<div class="grid-2"><button class="btn btn-outline btn-sm" data-edit-rule="${r.id}">تعديل</button><button class="btn btn-danger btn-sm" data-delete-rule="${r.id}">حذف</button></div>`:""}</div>`).join("");},()=>{});
+    document.addEventListener("click",async e=>{const de=e.target.closest("[data-delete-rule]");if(de&&isAdmin&&confirm("حذف القاعدة؟")){await deleteDoc(doc(db,"competition_rules",de.dataset.deleteRule)).catch(err=>showActionError(err,"تعذر الحذف"));}const ed=e.target.closest("[data-edit-rule]");if(ed&&isAdmin){const r=latestRuleDocs.find(x=>x.id===ed.dataset.editRule);if(!r)return;const title=prompt("عنوان القاعدة",r.title||"");if(title===null)return;const comp=prompt("اسم البطولة / الفعالية",r.competition||"");if(comp===null)return;const items=prompt("العناصر، كل عنصر في سطر",(r.items||[]).join("\n"));if(items===null)return;try{await updateDoc(doc(db,"competition_rules",r.id),{title:cleanText(title,100),competition:cleanText(comp,100),items:items.split("\n").map(x=>cleanText(x,120)).filter(Boolean),updatedAt:serverTimestamp()});}catch(err){showActionError(err,"تعذر التعديل");}}});
+
+    // Editable 8/16/32 slot bracket projects; images are displayed in fixed 276x64 slots.
+    let bracketDraft=[], editingBracketProjectId=null;
+    $("buildBracketBtn").addEventListener("click",()=>{if(!isAdmin)return;const count=Number($("bracketSizeInput").value);bracketDraft=Array.from({length:count},(_,i)=>({name:"",imageUrl:"",side:i<count/2?"left":"right"}));$("bracketBuilderSlots").innerHTML=bracketDraft.map((x,i)=>`<div class="mini-row" style="display:flex;gap:8px;align-items:center;"><span style="color:${x.side==="left"?"#ef4444":"#3b82f6"};">${x.side==="left"?"يسار":"يمين"} ${i+1}</span><input data-slot-name="${i}" placeholder="اسم المشارك ${i+1}"/><input data-slot-file="${i}" type="file" accept="image/*" style="max-width:150px;"/></div>`).join("");});
+    $("saveBracketProjectBtn").addEventListener("click",async()=>{if(!isAdmin||!bracketDraft.length){showToast("أنشئ الخانات أولاً");return;}try{const slots=[];for(let i=0;i<bracketDraft.length;i++){const f=document.querySelector(`[data-slot-file="${i}"]`)?.files[0];slots.push({name:cleanText(document.querySelector(`[data-slot-name="${i}"]`)?.value,80),imageUrl:f?await uploadPortalImage(f,"bracket_slots"):(bracketDraft[i]?.imageUrl||""),side:i<bracketDraft.length/2?"left":"right"});}const projectData={title:cleanText($("bracketTitleInput").value,100)||"بطولة",projectType:$("bracketProjectTypeInput").value,size:bracketDraft.length,slots,updatedAt:serverTimestamp()};if(editingBracketProjectId){await updateDoc(doc(db,"bracket_projects",editingBracketProjectId),projectData);editingBracketProjectId=null;}else await addDoc(collection(db,"bracket_projects"),{...projectData,createdAt:serverTimestamp()});bracketDraft=[];$("bracketBuilderSlots").innerHTML="";showToast("تم حفظ الجدول");}catch(err){showActionError(err,"تعذر حفظ الجدول أو رفع الصور");}});
+    let latestBracketProjects=[];
+    onSnapshot(query(collection(db,"bracket_projects"),orderBy("createdAt","desc")),s=>{latestBracketProjects=s.docs.map(d=>({id:d.id,...d.data()}));$("bracketProjectsList").innerHTML=latestBracketProjects.map(p=>`<div class="app-card"><div class="post-title">${escapeHTML(p.projectType||"بطولة")}: ${escapeHTML(p.title)} (${p.size})</div><div style="display:grid;grid-template-columns:repeat(2,minmax(276px,1fr));gap:10px;margin-top:8px;direction:ltr;overflow-x:auto;"><div style="display:flex;flex-direction:column;gap:8px;"><strong style="color:#f87171;text-align:center;direction:rtl;">الجهة اليسرى</strong>${(p.slots||[]).filter(x=>x.side==="left").map((x)=>`<div style="height:64px;width:276px;min-width:276px;position:relative;background:rgba(239,68,68,.14);border:1px solid #ef4444;border-radius:8px;display:flex;align-items:center;overflow:hidden;direction:rtl;">${x.imageUrl?`<img src="${escapeHTML(x.imageUrl)}" alt="" style="position:absolute;inset:0;width:276px;height:64px;object-fit:cover;"/>`:""}<span style="position:relative;z-index:1;padding:4px 8px;background:rgba(0,0,0,.68);width:100%;">${escapeHTML(x.name||"مشارك")}</span></div>`).join("")}</div><div style="display:flex;flex-direction:column;gap:8px;"><strong style="color:#60a5fa;text-align:center;direction:rtl;">الجهة اليمنى</strong>${(p.slots||[]).filter(x=>x.side==="right").map((x)=>`<div style="height:64px;width:276px;min-width:276px;position:relative;background:rgba(59,130,246,.14);border:1px solid #3b82f6;border-radius:8px;display:flex;align-items:center;overflow:hidden;direction:rtl;">${x.imageUrl?`<img src="${escapeHTML(x.imageUrl)}" alt="" style="position:absolute;inset:0;width:276px;height:64px;object-fit:cover;"/>`:""}<span style="position:relative;z-index:1;padding:4px 8px;background:rgba(0,0,0,.68);width:100%;">${escapeHTML(x.name||"مشارك")}</span></div>`).join("")}</div></div>${isAdmin?`<div class="grid-2" style="margin-top:8px;"><button class="btn btn-outline btn-sm" data-edit-bracket="${p.id}">تعديل</button><button class="btn btn-danger btn-sm" data-delete-bracket="${p.id}">حذف الجدول</button></div>`:""}</div>`).join("");},()=>{});
+    document.addEventListener("click",async e=>{const d=e.target.closest("[data-delete-bracket]");if(d&&isAdmin&&confirm("حذف جدول البطولة؟")){await deleteDoc(doc(db,"bracket_projects",d.dataset.deleteBracket)).catch(err=>showActionError(err,"تعذر حذف الجدول"));}const ed=e.target.closest("[data-edit-bracket]");if(ed&&isAdmin){const project=latestBracketProjects.find(x=>x.id===ed.dataset.editBracket);if(!project)return;editingBracketProjectId=project.id;$("bracketTitleInput").value=project.title||"";$("bracketProjectTypeInput").value=project.projectType||"بطولة";$("bracketSizeInput").value=String(project.size||8);bracketDraft=project.slots||[];$("bracketBuilderSlots").innerHTML=bracketDraft.map((x,i)=>`<div class="mini-row" style="display:flex;gap:8px;align-items:center;"><span style="color:${x.side==="left"?"#ef4444":"#3b82f6"};">${x.side==="left"?"يسار":"يمين"} ${i+1}</span><input data-slot-name="${i}" value="${escapeHTML(x.name||"")}" placeholder="اسم المشارك ${i+1}"/><input data-slot-file="${i}" type="file" accept="image/*" style="max-width:150px;"/><span>${x.imageUrl?"صورة موجودة":""}</span></div>`).join("");$("adminBracketBuilder").scrollIntoView({behavior:"smooth"});}});
 
     // Quick UID
     $("saveQuickUidBtn").addEventListener("click", () => {
@@ -2211,7 +2257,7 @@ UID: ${uid}
 
   <script>
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=4').catch((err) => console.warn('Service worker registration failed:', err)));
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=5').catch((err) => console.warn('Service worker registration failed:', err)));
     }
   </script>
 
