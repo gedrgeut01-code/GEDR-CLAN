@@ -1,0 +1,18 @@
+GEDR FIRE — إضافة قواعد Firebase Storage لصورة اللاعب
+=====================================================
+
+لم تصلني قواعد Storage الحالية، لذلك لا تستبدل ملف Storage الحالي بالكامل.
+أضف هذا المسار داخل service firebase.storage { match /b/{bucket}/o { ... } }:
+
+match /player_profiles/{uid}/{fileName} {
+  allow read: if true;
+  allow write: if request.auth != null
+    && request.auth.uid == uid
+    && request.resource != null
+    && request.resource.size <= 3 * 1024 * 1024
+    && request.resource.contentType.matches('image/(jpeg|png|webp)');
+}
+
+هذا المسار يسمح لصاحب الحساب فقط برفع صورة لا تتجاوز 3MB وبأنواع JPG/PNG/WEBP.
+لا تحذف قواعد المسارات الأخرى الموجودة في Storage.
+اختبر القواعد قبل النشر. حظر الكتابة على Firestore لا يوقف تلقائياً عمليات Storage؛ إذا أردت منع المحظور من رفع الصور أيضاً، أضف فحص الحظر عبر طبقة خادمية موثوقة أو Cloud Functions.
