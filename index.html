@@ -833,10 +833,22 @@
       .bracket-project{padding:10px!important;}
       .bracket-project-head{align-items:flex-start;}
       .bracket-admin-actions{width:100%;}
-      .bracket-board{gap:2px;padding-inline:0;}
-      .bracket-column{height:clamp(170px,52vw,250px);row-gap:5px;}
-      .bracket-slot-wrap{height:clamp(16px,5vw,25px);}
-      .bracket-scroll{padding:7px 3px 9px;}
+      .bracket-board{gap:2px;padding:5px 0;}
+      .bracket-column{height:clamp(135px,39vw,190px);row-gap:4px;}
+      .bracket-slot-wrap{width:100%;height:auto;aspect-ratio:276 / 64;}
+      .bracket-slot{width:100%;height:100%;aspect-ratio:276 / 64;}
+      .round-center .bracket-slot-wrap{height:auto;aspect-ratio:276 / 64;transform:translateY(-4px);}
+      .round-center .bracket-slot{margin-top:8px;}
+      .bracket-crown{height:14px;font-size:12px;}
+      .bracket-scroll{padding:6px 3px 7px;}
+    }
+    /* Keep every tournament image slot at the requested 276:64 proportion. */
+    .bracket-slot-wrap{aspect-ratio:276 / 64;height:auto;}
+    .bracket-slot{aspect-ratio:276 / 64;height:100%;}
+    .round-center .bracket-slot-wrap{aspect-ratio:276 / 64;height:auto;}
+    @media(min-width:601px){
+      .bracket-column{height:clamp(150px,30vw,270px);}
+      .bracket-slot-wrap{max-height:34px;}
     }
 </style>
 </head>
