@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="color-scheme" content="dark" />
   <meta name="theme-color" content="#060609" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -793,6 +793,44 @@
 
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+    /* GEDR FIRE Premium UI layer */
+    :root {
+      --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-6:24px; --space-8:32px;
+      --surface-elevated:#191a24; --surface-muted:#10111a; --shadow-premium:0 16px 44px rgba(0,0,0,.32);
+      --motion-fast:150ms; --motion-normal:220ms; --focus-ring:0 0 0 3px rgba(255,217,102,.22);
+    }
+    button, .btn, .menu-row, .action-tile, input, select, textarea { transition:background var(--motion-normal) ease,border-color var(--motion-normal) ease,transform var(--motion-fast) ease,box-shadow var(--motion-normal) ease; }
+    button:active, .btn:active { transform:translateY(1px) scale(.99); }
+    button:disabled, .btn:disabled { opacity:.55; cursor:not-allowed; transform:none; }
+    .app-card,.post-item { box-shadow:var(--shadow-premium); border-color:rgba(255,255,255,.09); }
+    .btn, button, input, select, textarea { min-height:44px; }
+    input,select,textarea { max-width:100%; }
+    img { height:auto; }
+    .post-item img { aspect-ratio:16/9; object-fit:cover; }
+    .gedr-search-row { display:flex; gap:8px; margin:10px 0; flex-wrap:wrap; }
+    .gedr-search-row input,.gedr-search-row select { flex:1 1 150px; min-width:0; }
+    .gedr-filter-tabs { display:flex; gap:7px; overflow-x:auto; padding:4px 0 9px; }
+    .gedr-filter-tabs button { white-space:nowrap; border:1px solid var(--border); background:var(--surface-2); color:var(--text); border-radius:999px; padding:8px 13px; }
+    .gedr-filter-tabs button.active { border-color:var(--gold); color:var(--gold-bright); background:var(--gold-soft); }
+    .gedr-icon-btn { position:relative; min-width:44px; min-height:44px; border:1px solid var(--border); border-radius:13px; background:var(--surface-2); color:var(--text); }
+    .gedr-count { position:absolute; top:-5px; left:-5px; min-width:18px; height:18px; border-radius:20px; background:#ef4444; color:white; font-size:11px; display:grid; place-items:center; padding:0 4px; }
+    .gedr-notice-panel { position:fixed; z-index:2600; top:calc(var(--topbar-h) + 8px); left:12px; width:min(390px,calc(100vw - 24px)); max-height:min(70vh,600px); overflow:auto; background:var(--surface-elevated); border:1px solid var(--gold-border); border-radius:18px; padding:14px; box-shadow:0 24px 70px #0009; }
+    .gedr-notice-item { border:1px solid var(--border); background:var(--surface-2); padding:11px; border-radius:12px; margin-top:8px; }
+    .gedr-notice-item.unread { border-color:var(--gold-border); background:var(--gold-soft); }
+    .gedr-avatar { width:76px;height:76px;border-radius:22px;object-fit:cover;border:2px solid var(--gold);background:var(--surface-2); }
+    .gedr-progress { height:7px;background:var(--surface-3);border-radius:99px;overflow:hidden;margin-top:6px; }
+    .gedr-progress>span { display:block;height:100%;background:var(--gold);width:0;transition:width 250ms ease; }
+    .gedr-top-button { position:fixed; z-index:1500; left:16px; bottom:calc(var(--bottomnav-h) + 22px + var(--safe-bottom)); width:48px;height:48px;border:1px solid var(--gold-border);border-radius:16px;background:var(--surface-elevated);color:var(--gold-bright);box-shadow:var(--shadow-premium);display:none; }
+    .gedr-top-button.visible { display:block; }
+    .gedr-empty { text-align:center;padding:18px;color:var(--muted);border:1px dashed var(--border);border-radius:14px; }
+    .gedr-season-card { border:1px solid var(--border);background:var(--surface-2);border-radius:14px;padding:13px;margin-top:9px; }
+    .gedr-share { min-height:40px; }
+    body.gedr-font-large { font-size:18px; }
+    body.gedr-font-small { font-size:14px; }
+    @media (min-width:900px) { .gedr-notice-panel { left:24px; } }
+    @media (prefers-reduced-motion:reduce) { .gedr-progress>span { transition:none; } }
+
   </style>
 </head>
 <body>
@@ -881,6 +919,7 @@
         </div>
       </div>
       <div class="topbar-actions">
+        <button id="gedrNotificationToggle" class="gedr-icon-btn" type="button" aria-label="فتح مركز الإشعارات" title="الإشعارات">♢<span id="gedrUnreadCount" class="gedr-count hidden">0</span></button>
         <button class="icon-btn" type="button" data-open="appearancePage" title="المظهر">🎨</button>
         <button class="icon-btn" type="button" data-open="accountPage" title="حسابي">👤</button>
       </div>
@@ -966,11 +1005,14 @@
             <select id="tourStatusInput"><option value="مفتوح">مفتوح</option><option value="قريباً">قريباً</option><option value="مغلق">مغلق</option></select>
           </div>
           <div class="form-group"><input id="tourNotesInput" type="text" placeholder="ملاحظات اختيارية" /></div>
+          <div class="form-group"><label class="field-label" for="tourMaxSeatsInput">الحد الأقصى للمقاعد (0 = غير محدود)</label><input id="tourMaxSeatsInput" type="number" min="0" max="500" value="55" /></div>
           <button class="btn btn-gold btn-block btn-sm" type="submit">نشر البطولة</button>
         </form>
       </div>
 
+      <div class="gedr-filter-tabs" id="gedrTournamentFilters"><button type="button" class="active" data-tour-filter="all">الكل</button><button type="button" data-tour-filter="مفتوح">مفتوح</button><button type="button" data-tour-filter="قريباً">قريباً</button><button type="button" data-tour-filter="مغلق">مغلق</button></div>
       <div id="tournamentsList" class="app-card"><p class="empty-msg">جاري تحميل البطولات...</p></div>
+      <div class="app-card" id="gedrSeasonsPanel"><div class="post-title">أرشيف المواسم</div><div id="gedrSeasonList" class="gedr-empty">لا توجد مواسم مؤرشفة بعد.</div><form id="gedrSeasonForm" class="hidden" style="margin-top:10px"><label class="field-label" for="gedrSeasonTitle">اسم الموسم</label><input id="gedrSeasonTitle" maxlength="90" required placeholder="مثال: موسم 2026"/><textarea id="gedrSeasonDescription" maxlength="500" placeholder="ملخص الموسم (اختياري)" style="margin-top:8px"></textarea><button class="btn btn-gold btn-block" type="submit" style="margin-top:8px">حفظ الموسم في الأرشيف</button></form><button id="gedrSeasonToggle" class="btn btn-outline btn-sm btn-block hidden" type="button" style="margin-top:8px">+ أرشفة موسم جديد</button></div>
       <div id="adminBracketBuilder" class="app-card hidden"><strong style="color:var(--gold-bright);">إنشاء جدول بطولة / فعالية</strong><input id="bracketTitleInput" placeholder="اسم المشروع" style="margin-top:8px;" /><select id="bracketProjectTypeInput" style="margin-top:8px;"><option value="بطولة">بطولة</option><option value="فعاليات">فعاليات</option></select><select id="bracketSizeInput" style="margin-top:8px;"><option value="8">8 مشاركين</option><option value="16">16 مشاركاً</option><option value="32">32 مشاركاً</option></select><button id="buildBracketBtn" class="btn btn-outline btn-block btn-sm" type="button" style="margin-top:8px;">إنشاء الخانات</button><div id="bracketBuilderSlots" style="margin-top:10px;"></div><button id="saveBracketProjectBtn" class="btn btn-gold btn-block btn-sm" type="button" style="margin-top:8px;">حفظ الجدول</button></div><div id="bracketProjectsList"></div>
 
       <div class="app-card">
@@ -1005,6 +1047,7 @@
       <div class="screen-header">
         <h2 class="screen-title">🥇 المتصدرين</h2>
       </div>
+      <div class="gedr-search-row"><input id="gedrLeaderboardSearch" type="search" aria-label="البحث في المتصدرين" placeholder="ابحث عن لاعب..."/></div>
       <div class="segmented">
         <button class="seg-btn active" type="button" data-lb="clan">الكلان (قلوري)</button>
         <button class="seg-btn" type="button" data-lb="contest">المسابقات</button>
@@ -1122,7 +1165,7 @@
           <button class="btn btn-gold btn-block btn-sm" type="submit">نشر الخبر</button>
         </form>
       </div>
-      <div id="newsList"></div>
+      <div class="gedr-search-row"><input id="gedrNewsSearch" type="search" aria-label="البحث في الأخبار" placeholder="ابحث في الأخبار..."/><select id="gedrNewsCategory" aria-label="تصفية الأخبار"><option value="all">كل التصنيفات</option><option>بطولات</option><option>قرارات إدارية</option><option>تحديثات</option><option>فعاليات</option></select></div><div id="newsList"></div>
     </section>
 
     <!-- شاشة التصويتات -->
@@ -1283,7 +1326,7 @@
           <input id="quickUidInput" type="text" placeholder="أدخل UID" />
           <button id="saveQuickUidBtn" class="btn btn-gold btn-sm" type="button">حفظ</button>
         </div>
-        <div id="earnedBadgesList" style="margin-top:10px;"></div>
+        <div style="display:flex;align-items:center;gap:12px;margin:12px 0;flex-wrap:wrap"><img id="gedrPlayerAvatar" class="gedr-avatar" alt="الصورة الشخصية" src=""/><div style="flex:1;min-width:160px"><label class="field-label" for="gedrAvatarInput">صورة اللاعب</label><input id="gedrAvatarInput" type="file" accept="image/png,image/jpeg,image/webp"/><button id="gedrSavePlayerProfile" class="btn btn-outline btn-sm" type="button" style="margin-top:6px">حفظ الملف</button></div></div><label class="field-label" for="gedrPlayerDisplayName">اسم اللاعب الظاهر</label><input id="gedrPlayerDisplayName" maxlength="36" placeholder="اسم اللاعب"/><div id="gedrPlayerProfileMeta" class="notice-box" style="margin-top:9px">سجل المشاركات سيظهر هنا عند توفره.</div><div id="earnedBadgesList" style="margin-top:10px;"></div>
       </div>
     </section>
 
@@ -1322,7 +1365,7 @@
         </form>
       </div>
       <div class="app-card">
-        <strong style="color:var(--gold-bright);">👥 المسجلون (<span id="secContestCount">0</span> مسابقة / <span id="secTryoutCount">0</span> اختبار)</strong>
+        <div class="app-card" id="gedrAdminNotifyPanel" style="margin-top:12px"><strong style="color:var(--gold-bright)">إرسال إشعار للاعب</strong><form id="gedrAdminNotifyForm" style="margin-top:8px"><input id="gedrNotifyTargetUid" required placeholder="UID المستلم"/><input id="gedrNotifyTitle" required maxlength="100" placeholder="عنوان الإشعار" style="margin-top:7px"/><textarea id="gedrNotifyBody" maxlength="500" placeholder="نص الإشعار" style="margin-top:7px"></textarea><button class="btn btn-gold btn-block btn-sm" type="submit" style="margin-top:7px">إرسال الإشعار</button></form></div><strong style="color:var(--gold-bright);">👥 المسجلون (<span id="secContestCount">0</span> مسابقة / <span id="secTryoutCount">0</span> اختبار)</strong>
         <div id="secRegisteredAccountsList" style="margin-top:8px;"></div>
       </div>
       <div class="app-card">
@@ -1363,7 +1406,7 @@
             <option value="emerald-forge">الزمردي</option>
           </select>
         </div>
-        <label class="checkbox-row"><input id="comfortableReadingCheck" type="checkbox" /><span>وضع القراءة المريحة</span></label>
+        <label class="checkbox-row"><input id="comfortableReadingCheck" type="checkbox" /><span>وضع القراءة المريحة</span></label><div class="form-group" style="margin-top:14px"><label class="field-label" for="gedrFontSize">حجم الخط</label><input id="gedrFontSize" type="range" min="14" max="20" step="1" value="16"/><div id="gedrFontSizeValue" class="t-chip">16px</div></div>
       </div>
     </section>
 
@@ -1471,6 +1514,10 @@
     </div>
   </div>
 
+  <div id="gedrNotificationPanel" class="gedr-notice-panel hidden" aria-label="مركز الإشعارات"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><strong style="color:var(--gold-bright)">مركز الإشعارات</strong><button id="gedrCloseNotifications" class="btn btn-dark btn-sm" type="button">إغلاق</button></div><div id="gedrNotificationList"><div class="gedr-empty">سجّل الدخول لعرض إشعاراتك.</div></div><button id="gedrMarkAllRead" class="btn btn-outline btn-block btn-sm" type="button" style="margin-top:9px">تحديد الكل كمقروء</button></div>
+  <button id="gedrBackToTop" class="gedr-top-button" type="button" aria-label="العودة إلى أعلى الصفحة" title="العودة للأعلى">↑</button>
+  <div id="gedrPromptModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="gedrPromptTitle"><div class="modal-sheet"><div id="gedrPromptTitle" class="modal-title">تعديل البيانات</div><input id="gedrPromptInput" type="text"/><div class="grid-2" style="margin-top:12px"><button id="gedrPromptYes" class="btn btn-gold btn-block" type="button">حفظ</button><button id="gedrPromptNo" class="btn btn-dark btn-block" type="button">إلغاء</button></div></div></div>
+  <div id="gedrConfirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="gedrConfirmTitle"><div class="modal-sheet"><div id="gedrConfirmTitle" class="modal-title">تأكيد العملية</div><p id="gedrConfirmMessage" class="modal-text"></p><div class="grid-2"><button id="gedrConfirmYes" class="btn btn-danger btn-block" type="button">تأكيد</button><button id="gedrConfirmNo" class="btn btn-dark btn-block" type="button">إلغاء</button></div></div></div>
   <div id="toast" class="toast hidden"></div>
 
   
@@ -1497,7 +1544,7 @@
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
     import {
       getFirestore, collection, addDoc, deleteDoc, doc, setDoc, getDoc,
-      onSnapshot, query, orderBy, serverTimestamp, updateDoc, runTransaction, getDocs
+      onSnapshot, query, orderBy, serverTimestamp, updateDoc, runTransaction, getDocs, where
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
     import { getStorage, ref as storageRef, uploadBytes, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
 
@@ -1594,6 +1641,7 @@
     let editingRosterIndex = null;
     let presenceTimer = null;
     let redeemUnsub = null;
+    let activeBanWatchers = [];
 
     function showToast(msg) {
       const t = $("toast");
@@ -1720,6 +1768,7 @@
       const cr = storage.get("gedr_comfortable_reading") === "1";
       document.body.classList.toggle("comfortable-reading", cr);
       $("comfortableReadingCheck").checked = cr;
+      const fs = Math.max(14, Math.min(20, Number(storage.get("gedr_font_size") || 16))); document.documentElement.style.fontSize = fs + "px"; if($("gedrFontSize")){ $("gedrFontSize").value=String(fs); $("gedrFontSizeValue").textContent=fs+"px"; }
     }
     $("themeSelect").addEventListener("change", (e) => { storage.set("gedr_theme", e.target.value); applyTheme(); });
     $("comfortableReadingCheck").addEventListener("change", (e) => { storage.set("gedr_comfortable_reading", e.target.checked ? "1" : "0"); applyTheme(); });
@@ -1772,8 +1821,25 @@
       return null;
     }
 
+    function stopBanWatchers() {
+      activeBanWatchers.forEach((unsub) => { try { unsub(); } catch {} });
+      activeBanWatchers = [];
+    }
+
+    function watchBanStatus(user) {
+      stopBanWatchers();
+      if (!user?.uid || String(user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase()) return;
+      const ids = [...new Set([String(user.email || "").trim().toLowerCase(), user.uid].filter(Boolean))];
+      activeBanWatchers = ids.map((id) => onSnapshot(doc(db, "banned_users", id), async (snap) => {
+        if (snap.exists() && auth.currentUser?.uid === user.uid) {
+          await kickBanned(user, snap.data() || {});
+        }
+      }, (err) => console.warn("Ban listener error:", err)));
+    }
+
     async function kickBanned(user, info) {
-      storage.set(DEVICE_BAN_FLAG, "1");
+      stopBanWatchers();
+      storage.remove(DEVICE_BAN_FLAG);
       storage.remove("gedr_guest_mode");
       isGuest = false; currentUser = null;
       stopPresence(user);
@@ -1781,7 +1847,7 @@
       $("appView").classList.add("hidden");
       $("loginView").classList.remove("hidden");
       hideSplash();
-      showErr("تم حظر حسابك نهائياً من تطبيق GEDR FIRE.");
+      showErr("تم حظر هذا الحساب من تطبيق GEDR FIRE.");
       if (info?.reason) { $("bannedReasonBox").textContent = "السبب: " + info.reason; $("bannedReasonBox").classList.remove("hidden"); }
     }
 
@@ -1834,7 +1900,7 @@
 
     $("googleLoginBtn").addEventListener("click", handleGoogleSignIn);
     $("guestLoginBtn").addEventListener("click", () => {
-      if (storage.get(DEVICE_BAN_FLAG) === "1") { showErr("هذا الجهاز محظور."); return; }
+      storage.remove(DEVICE_BAN_FLAG);
       isGuest = true; storage.set("gedr_guest_mode", "1"); syncUI();
     });
     $("logoutBtn").addEventListener("click", async () => {
@@ -1939,17 +2005,24 @@
           const b = await checkBan(user);
           if (b) { await kickBanned(user, b); return; }
           currentUser = user; isGuest = false;
+          storage.remove(DEVICE_BAN_FLAG);
+          watchBanStatus(user);
           startPresence(user);
         } else {
+          stopBanWatchers();
           stopPresence(currentUser);
           currentUser = null;
-          isGuest = storage.get("gedr_guest_mode") === "1" && storage.get(DEVICE_BAN_FLAG) !== "1";
+          isGuest = storage.get("gedr_guest_mode") === "1";
         }
       } catch {
         currentUser = null;
-        isGuest = storage.get("gedr_guest_mode") === "1" && storage.get(DEVICE_BAN_FLAG) !== "1";
+        isGuest = storage.get("gedr_guest_mode") === "1";
       }
       syncUI();
+      if (currentUser && !isGuest) { startGedrNotifications(currentUser.uid); loadGedrPlayerProfile(); }
+      else stopGedrNotifications();
+      $("gedrSeasonToggle")?.classList.toggle("hidden", !isAdmin);
+      if (typeof renderGedrSeasons === "function") renderGedrSeasons();
       hideSplash();
     });
 
@@ -2109,14 +2182,14 @@
     onSnapshot(query(collection(db,"news"),orderBy("createdAt","desc")),snap=>{
       latestNewsDocs=snap.docs.map(d=>({id:d.id,...d.data()})); $("newsCountBadge").textContent=`${latestNewsDocs.length} خبر`;
       const pin=latestNewsDocs.find(x=>x.pinned); $("pinnedNewsBanner").classList.toggle("hidden",!pin); if(pin) $("pinnedNewsBanner").textContent=`📌 ${pin.title}: ${pin.body}`;
-      $("newsList").innerHTML=latestNewsDocs.map(n=>`<article class="post-item" data-news-card="${n.id}"><div class="post-top"><div class="post-title">${n.pinned?"📌 ":""}${escapeHTML(n.title)}</div><span class="t-chip">${escapeHTML(n.category||"تحديثات")}</span></div>${n.imageUrl?`<img src="${escapeHTML(n.imageUrl)}" alt="صورة الخبر" style="width:100%;max-height:320px;object-fit:contain;border-radius:12px;margin:8px 0;"/>`:""}<p style="font-size:.86rem;color:#e2e8f0;line-height:1.7;white-space:pre-wrap;">${escapeHTML(n.body)}</p>${renderReactionButtons(n.reactions||{},"news",n.id,"news")}<div style="margin-top:10px;"><input data-comment-input="${n.id}" placeholder="اكتب تعليقاً..."/><button class="btn btn-outline btn-sm" data-add-comment="${n.id}" style="margin-top:6px;">إرسال التعليق</button><div id="comments-${n.id}"></div></div>${isAdmin?`<div class="grid-2" style="margin-top:8px;"><button class="btn btn-outline btn-sm" data-edit-news="${n.id}">تعديل</button><button class="btn btn-danger btn-sm" data-delete-news="${n.id}">حذف</button></div>`:""}</article>`).join("")||`<p class="empty-msg">لا توجد أخبار حالياً.</p>`;
+      $("newsList").innerHTML=latestNewsDocs.map(n=>`<article class="post-item" data-news-card="${n.id}"><div class="post-top"><div class="post-title">${n.pinned?"📌 ":""}${escapeHTML(n.title)}</div><span class="t-chip">${escapeHTML(n.category||"تحديثات")}</span></div>${n.imageUrl?`<img src="${escapeHTML(n.imageUrl)}" alt="صورة الخبر" loading="lazy" style="width:100%;max-height:320px;object-fit:contain;border-radius:12px;margin:8px 0;"/>`:""}<p style="font-size:.86rem;color:#e2e8f0;line-height:1.7;white-space:pre-wrap;">${escapeHTML(n.body)}</p>${renderReactionButtons(n.reactions||{},"news",n.id,"news")}<div style="margin-top:10px;"><input data-comment-input="${n.id}" placeholder="اكتب تعليقاً..."/><button class="btn btn-outline btn-sm" data-add-comment="${n.id}" style="margin-top:6px;">إرسال التعليق</button><div id="comments-${n.id}"></div></div>${isAdmin?`<div class="grid-2" style="margin-top:8px;"><button class="btn btn-outline btn-sm" data-edit-news="${n.id}">تعديل</button><button class="btn btn-danger btn-sm" data-delete-news="${n.id}">حذف</button></div>`:""}</article>`).join("")||`<p class="empty-msg">لا توجد أخبار حالياً.</p>`;
       latestNewsDocs.forEach(n=>{const h=$("comments-"+n.id);if(h)loadComments(n.id,h);});
     },err=>showActionError(err,"تعذر تحميل الأخبار"));
     document.addEventListener("click",async e=>{
       const react=e.target.closest("[data-react]"); if(react){toggleReaction(react.dataset.reactParent||"news",react.dataset.reactId,react.dataset.react,react.dataset.commentId||"");return;}
       const add=e.target.closest("[data-add-comment]"); if(add){if(!requireGoogle())return;const id=add.dataset.addComment,parent=add.dataset.commentParent||"news",inp=document.querySelector(`[data-comment-input="${id}"][data-comment-parent="${parent}"]`)||document.querySelector(`[data-comment-input="${id}"]`),body=cleanText(inp?.value,1000);if(!body)return;try{await addDoc(collection(db,parent,id,"comments"),{body,userId:currentUser.uid,name:getNick(currentUser.uid)||currentUser.displayName||"عضو",reactions:{},createdAt:serverTimestamp()});inp.value="";}catch(err){showActionError(err,"تعذر إرسال التعليق");}return;}
       const edit=e.target.closest("[data-edit-news]");if(edit&&isAdmin){const n=latestNewsDocs.find(x=>x.id===edit.dataset.editNews);if(!n)return;editingNewsId=n.id;$("newsTitleInput").value=n.title||"";$("newsCategoryInput").value=n.category||"تحديثات";$("newsBodyInput").value=n.body||"";$("newsPinnedInput").checked=!!n.pinned;$("createNewsForm").classList.remove("hidden");openScreen("newsPage");window.scrollTo({top:0,behavior:"smooth"});return;}
-      const del=e.target.closest("[data-delete-news]");if(del&&isAdmin&&confirm("حذف هذا الخبر وجميع تعليقاته؟")){try{const comments=await getDocs(collection(db,"news",del.dataset.deleteNews,"comments"));for(const c of comments.docs)await deleteDoc(c.ref);await deleteDoc(doc(db,"news",del.dataset.deleteNews));showToast("تم حذف الخبر");}catch(err){showActionError(err,"تعذر حذف الخبر");}}
+      const del=e.target.closest("[data-delete-news]");if(del&&isAdmin&&await gedrConfirm("حذف هذا الخبر وجميع تعليقاته؟")){try{const comments=await getDocs(collection(db,"news",del.dataset.deleteNews,"comments"));for(const c of comments.docs)await deleteDoc(c.ref);await deleteDoc(doc(db,"news",del.dataset.deleteNews));showToast("تم حذف الخبر");}catch(err){showActionError(err,"تعذر حذف الخبر");}}
     });
 
     $("toggleCreatePollBtn").addEventListener("click",()=>$("createPollForm").classList.toggle("hidden"));
@@ -2140,14 +2213,14 @@
     setInterval(renderPolls, 30000);
     document.addEventListener("click",async e=>{const v=e.target.closest("[data-poll-vote]");if(v){if(!requireGoogle())return;if(portalSettings.pollsStatus==="closed"){showToast("التصويتات مغلقة حالياً");return;}const id=v.dataset.pollVote,opt=v.dataset.option;try{await runTransaction(db,async tx=>{const r=doc(db,"polls",id),snap=await tx.get(r);if(!snap.exists())throw new Error("missing");const d=snap.data();if(d.endsAt&&Date.now()>=d.endsAt)throw new Error("ended");if(!(d.options||[]).some(o=>o.id===opt))throw new Error("option");const voters={...(d.votesByUser||{})};voters[currentUser.uid]=opt;tx.update(r,{votesByUser:voters});});showToast("تم تسجيل اختيارك");}catch(err){showActionError(err,err.message==="ended"?"انتهى التصويت":"تعذر تسجيل التصويت");}return;}
       const ed=e.target.closest("[data-edit-poll]");if(ed&&isAdmin){const p=latestPollDocs.find(x=>x.id===ed.dataset.editPoll);if(!p)return;editingPollId=p.id;$("createPollForm").reset();$("pollQuestionInput").value=p.question||"";(p.options||[]).forEach((o,i)=>{if($("pollOption"+(i+1)+"Input"))$("pollOption"+(i+1)+"Input").value=o.label;});$("pollDurationInput").value=p.durationHours||24;$("createPollForm").classList.remove("hidden");return;}
-      const de=e.target.closest("[data-delete-poll]");if(de&&isAdmin&&confirm("حذف التصويت؟")){try{await deleteDoc(doc(db,"polls",de.dataset.deletePoll));showToast("تم حذف التصويت");}catch(err){showActionError(err,"تعذر حذف التصويت");}}
+      const de=e.target.closest("[data-delete-poll]");if(de&&isAdmin&&await gedrConfirm("حذف التصويت؟")){try{await deleteDoc(doc(db,"polls",de.dataset.deletePoll));showToast("تم حذف التصويت");}catch(err){showActionError(err,"تعذر حذف التصويت");}}
     });
 
     // Tournaments
     $("toggleCreateTournamentBtn").addEventListener("click", () => $("createTournamentForm").classList.toggle("hidden"));
     $("createTournamentForm").addEventListener("submit", async (e) => {
       e.preventDefault(); if (!isAdmin) return;
-      const data={title:$("tourTitleInput").value.trim(),mode:$("tourModeInput").value,prize:$("tourPrizeInput").value.trim(),startTime:$("tourDateInput").value,status:$("tourStatusInput").value,notes:$("tourNotesInput").value.trim(),updatedAt:serverTimestamp()};
+      const data={title:$("tourTitleInput").value.trim(),mode:$("tourModeInput").value,prize:$("tourPrizeInput").value.trim(),startTime:$("tourDateInput").value,status:$("tourStatusInput").value,notes:$("tourNotesInput").value.trim(),maxSeats:Math.max(0,Math.min(500,Number($("tourMaxSeatsInput").value)||0)),updatedAt:serverTimestamp()};
       if(e.target.dataset.editId){await updateDoc(doc(db,"tournaments",e.target.dataset.editId),data);delete e.target.dataset.editId;}else await addDoc(collection(db,"tournaments"),{...data,createdAt:serverTimestamp()});
       e.target.reset(); $("createTournamentForm").classList.add("hidden"); showToast("تم حفظ البطولة");
     });
@@ -2155,11 +2228,11 @@
       latestTournamentDocs = s.docs.map((d) => ({ id: d.id, ...d.data() }));
       $("tournamentsCountBadge").textContent = `${latestTournamentDocs.length} بطولة`;
       $("tournamentsList").innerHTML = latestTournamentDocs.map((t) => `
-        <div class="post-item"><div class="post-top"><div class="post-title">${escapeHTML(t.title)}</div><span class="t-chip">${escapeHTML(t.status)}</span></div><div style="font-size:.8rem;color:var(--muted);">المود: ${escapeHTML(t.mode)} | الجائزة: ${escapeHTML(t.prize)}</div>${t.notes?`<p>${escapeHTML(t.notes)}</p>`:""}${isAdmin?`<div class="grid-2" style="margin-top:8px;"><button class="btn btn-outline btn-sm" data-edit-tour="${t.id}">تعديل</button><button class="btn btn-danger btn-sm" data-delete-tour="${t.id}">حذف</button></div>`:""}</div>
+        <div class="post-item" data-tour-card="${t.id}" data-status="${escapeHTML(t.status||"")}"><div class="post-top"><div class="post-title">${escapeHTML(t.title)}</div><span class="t-chip">${escapeHTML(t.status)}</span></div><div style="font-size:.8rem;color:var(--muted);">المود: ${escapeHTML(t.mode)} | الجائزة: ${escapeHTML(t.prize)}</div>${t.notes?`<p>${escapeHTML(t.notes)}</p>`:""}${isAdmin?`<div class="grid-2" style="margin-top:8px;"><button class="btn btn-outline btn-sm" data-edit-tour="${t.id}">تعديل</button><button class="btn btn-danger btn-sm" data-delete-tour="${t.id}">حذف</button></div>`:""}</div>
       `).join("") || `<p class="empty-msg">لا توجد بطولات حالياً.</p>`;
     }, () => {});
 
-    document.addEventListener("click",async e=>{const b=e.target.closest("[data-delete-tour]");if(b&&isAdmin&&confirm("حذف البطولة؟")){try{await deleteDoc(doc(db,"tournaments",b.dataset.deleteTour));showToast("تم الحذف");}catch(err){showActionError(err,"تعذر الحذف");}}const ed=e.target.closest("[data-edit-tour]");if(ed&&isAdmin){const t=latestTournamentDocs.find(x=>x.id===ed.dataset.editTour);if(!t)return;$("tourTitleInput").value=t.title||"";$("tourModeInput").value=t.mode||"سولو";$("tourPrizeInput").value=t.prize||"";$("tourDateInput").value=t.startTime||"";$("tourStatusInput").value=t.status||"مفتوح";$("tourNotesInput").value=t.notes||"";$("createTournamentForm").dataset.editId=t.id;$("createTournamentForm").classList.remove("hidden");}});
+    document.addEventListener("click",async e=>{const b=e.target.closest("[data-delete-tour]");if(b&&isAdmin&&await gedrConfirm("حذف البطولة؟")){try{await deleteDoc(doc(db,"tournaments",b.dataset.deleteTour));showToast("تم الحذف");}catch(err){showActionError(err,"تعذر الحذف");}}const ed=e.target.closest("[data-edit-tour]");if(ed&&isAdmin){const t=latestTournamentDocs.find(x=>x.id===ed.dataset.editTour);if(!t)return;$("tourTitleInput").value=t.title||"";$("tourModeInput").value=t.mode||"سولو";$("tourPrizeInput").value=t.prize||"";$("tourDateInput").value=t.startTime||"";$("tourStatusInput").value=t.status||"مفتوح";$("tourNotesInput").value=t.notes||"";$("tourMaxSeatsInput").value=String(t.maxSeats??55);$("createTournamentForm").dataset.editId=t.id;$("createTournamentForm").classList.remove("hidden");}});
     // Bracket & Substitutes
     $("addBracketMatchBtn").addEventListener("click", async () => {
       if (!isAdmin) return;
@@ -2307,14 +2380,14 @@ UID: ${uid}
     $("toggleCreateHallBtn").addEventListener("click",()=>$("createHallForm").classList.toggle("hidden"));
     $("createHallForm").addEventListener("submit",async e=>{e.preventDefault();if(!isAdmin)return;try{const f=$("hallImageInput").files[0],imageUrl=f?await uploadPortalImage(f,"hall_of_fame"):"";const data={title:cleanText($("hallTitleInput").value,120),description:cleanText($("hallDescInput").value,3000),updatedAt:serverTimestamp()};if(editingHallId)await updateDoc(doc(db,"achievements",editingHallId),{...data,...(imageUrl?{imageUrl}:{})});else await addDoc(collection(db,"achievements"),{...data,imageUrl,reactions:{},createdAt:serverTimestamp()});editingHallId=null;e.target.reset();e.target.classList.add("hidden");showToast("تم حفظ إنجاز الأسطورة");}catch(err){showActionError(err,"تعذر نشر الإنجاز أو رفع الصورة؛ تحقق من Storage");}});
     onSnapshot(query(collection(db,"achievements"),orderBy("createdAt","desc")),s=>{latestAchievementDocs=s.docs.map(d=>({id:d.id,...d.data()}));$("achievementsList").innerHTML=latestAchievementDocs.map(a=>`<article class="post-item"><div class="post-title">👑 ${escapeHTML(a.title)}</div>${a.imageUrl?`<img src="${escapeHTML(a.imageUrl)}" style="width:100%;max-height:320px;object-fit:contain;border-radius:12px;margin:8px 0;"/>`:""}<p style="white-space:pre-wrap;">${escapeHTML(a.description)}</p>${renderReactionButtons(a.reactions||{},"hall",a.id,"achievements")}<div style="margin-top:10px;"><input data-comment-input="${a.id}" data-comment-parent="achievements" placeholder="اكتب تعليقاً..."/><button class="btn btn-outline btn-sm" data-add-comment="${a.id}" data-comment-parent="achievements" style="margin-top:6px;">إرسال التعليق</button><div id="hall-comments-${a.id}"></div></div>${isAdmin?`<div class="grid-2" style="margin-top:8px;"><button class="btn btn-outline btn-sm" data-edit-hall="${a.id}">تعديل</button><button class="btn btn-danger btn-sm" data-delete-hall="${a.id}">حذف</button></div>`:""}</article>`).join("")||`<p class="empty-msg">لا توجد إنجازات بعد.</p>`;latestAchievementDocs.forEach(a=>{const host=$("hall-comments-"+a.id);if(host)loadComments(a.id,host,"achievements");});},err=>showActionError(err,"تعذر تحميل قاعة الأساطير"));
-    document.addEventListener("click",async e=>{const ed=e.target.closest("[data-edit-hall]");if(ed&&isAdmin){const a=latestAchievementDocs.find(x=>x.id===ed.dataset.editHall);if(!a)return;editingHallId=a.id;$("hallTitleInput").value=a.title||"";$("hallDescInput").value=a.description||"";$("createHallForm").classList.remove("hidden");return;}const de=e.target.closest("[data-delete-hall]");if(de&&isAdmin&&confirm("حذف إنجاز الأسطورة؟")){try{const comments=await getDocs(collection(db,"achievements",de.dataset.deleteHall,"comments"));for(const c of comments.docs)await deleteDoc(c.ref);await deleteDoc(doc(db,"achievements",de.dataset.deleteHall));showToast("تم الحذف");}catch(err){showActionError(err,"تعذر الحذف");}}});
+    document.addEventListener("click",async e=>{const ed=e.target.closest("[data-edit-hall]");if(ed&&isAdmin){const a=latestAchievementDocs.find(x=>x.id===ed.dataset.editHall);if(!a)return;editingHallId=a.id;$("hallTitleInput").value=a.title||"";$("hallDescInput").value=a.description||"";$("createHallForm").classList.remove("hidden");return;}const de=e.target.closest("[data-delete-hall]");if(de&&isAdmin&&await gedrConfirm("حذف إنجاز الأسطورة؟")){try{const comments=await getDocs(collection(db,"achievements",de.dataset.deleteHall,"comments"));for(const c of comments.docs)await deleteDoc(c.ref);await deleteDoc(doc(db,"achievements",de.dataset.deleteHall));showToast("تم الحذف");}catch(err){showActionError(err,"تعذر الحذف");}}});
 
 
     // Competition rules: administrator manages, everyone reads
     let latestRuleDocs=[];
     $("ruleForm").addEventListener("submit",async e=>{e.preventDefault();if(!isAdmin)return;try{await addDoc(collection(db,"competition_rules"),{title:cleanText($("ruleTitleInput").value,100),competition:cleanText($("ruleCompetitionInput").value,100),items:$("ruleItemsInput").value.split("\n").map(x=>cleanText(x,120)).filter(Boolean),createdAt:serverTimestamp()});e.target.reset();showToast("تمت إضافة القاعدة");}catch(err){showActionError(err,"تعذر حفظ القاعدة");}});
     onSnapshot(query(collection(db,"competition_rules"),orderBy("createdAt","desc")),s=>{latestRuleDocs=s.docs.map(d=>({id:d.id,...d.data()}));$("competitionRulesList").innerHTML=latestRuleDocs.map(r=>`<div class="app-card"><div class="post-title">${escapeHTML(r.title)}</div><div class="t-chip">${escapeHTML(r.competition||"")}</div><ol style="margin:8px 22px;">${(r.items||[]).map(x=>`<li>${escapeHTML(x)}</li>`).join("")}</ol>${isAdmin?`<div class="grid-2"><button class="btn btn-outline btn-sm" data-edit-rule="${r.id}">تعديل</button><button class="btn btn-danger btn-sm" data-delete-rule="${r.id}">حذف</button></div>`:""}</div>`).join("");},()=>{});
-    document.addEventListener("click",async e=>{const de=e.target.closest("[data-delete-rule]");if(de&&isAdmin&&confirm("حذف القاعدة؟")){await deleteDoc(doc(db,"competition_rules",de.dataset.deleteRule)).catch(err=>showActionError(err,"تعذر الحذف"));}const ed=e.target.closest("[data-edit-rule]");if(ed&&isAdmin){const r=latestRuleDocs.find(x=>x.id===ed.dataset.editRule);if(!r)return;const title=prompt("عنوان القاعدة",r.title||"");if(title===null)return;const comp=prompt("اسم البطولة / الفعالية",r.competition||"");if(comp===null)return;const items=prompt("العناصر، كل عنصر في سطر",(r.items||[]).join("\n"));if(items===null)return;try{await updateDoc(doc(db,"competition_rules",r.id),{title:cleanText(title,100),competition:cleanText(comp,100),items:items.split("\n").map(x=>cleanText(x,120)).filter(Boolean),updatedAt:serverTimestamp()});}catch(err){showActionError(err,"تعذر التعديل");}}});
+    document.addEventListener("click",async e=>{const de=e.target.closest("[data-delete-rule]");if(de&&isAdmin&&await gedrConfirm("حذف القاعدة؟")){await deleteDoc(doc(db,"competition_rules",de.dataset.deleteRule)).catch(err=>showActionError(err,"تعذر الحذف"));}const ed=e.target.closest("[data-edit-rule]");if(ed&&isAdmin){const r=latestRuleDocs.find(x=>x.id===ed.dataset.editRule);if(!r)return;const title=await gedrPrompt("عنوان القاعدة",r.title||"");if(title===null)return;const comp=await gedrPrompt("اسم البطولة / الفعالية",r.competition||"");if(comp===null)return;const items=await gedrPrompt("العناصر، كل عنصر في سطر",(r.items||[]).join("\n"));if(items===null)return;try{await updateDoc(doc(db,"competition_rules",r.id),{title:cleanText(title,100),competition:cleanText(comp,100),items:items.split("\n").map(x=>cleanText(x,120)).filter(Boolean),updatedAt:serverTimestamp()});}catch(err){showActionError(err,"تعذر التعديل");}}});
 
     // Editable 8/16/32 slot bracket projects; images are displayed in fixed 276x64 slots.
     let bracketDraft=[], editingBracketProjectId=null;
@@ -2322,7 +2395,7 @@ UID: ${uid}
     $("saveBracketProjectBtn").addEventListener("click",async()=>{if(!isAdmin||!bracketDraft.length){showToast("أنشئ الخانات أولاً");return;}try{const slots=[];for(let i=0;i<bracketDraft.length;i++){const f=document.querySelector(`[data-slot-file="${i}"]`)?.files[0];slots.push({name:cleanText(document.querySelector(`[data-slot-name="${i}"]`)?.value,80),imageUrl:f?await uploadPortalImage(f,"bracket_slots"):(bracketDraft[i]?.imageUrl||""),side:i<bracketDraft.length/2?"left":"right"});}const projectData={title:cleanText($("bracketTitleInput").value,100)||"بطولة",projectType:$("bracketProjectTypeInput").value,size:bracketDraft.length,slots,updatedAt:serverTimestamp()};if(editingBracketProjectId){await updateDoc(doc(db,"bracket_projects",editingBracketProjectId),projectData);editingBracketProjectId=null;}else await addDoc(collection(db,"bracket_projects"),{...projectData,createdAt:serverTimestamp()});bracketDraft=[];$("bracketBuilderSlots").innerHTML="";showToast("تم حفظ الجدول");}catch(err){showActionError(err,"تعذر حفظ الجدول أو رفع الصور");}});
     let latestBracketProjects=[];
     onSnapshot(query(collection(db,"bracket_projects"),orderBy("createdAt","desc")),s=>{latestBracketProjects=s.docs.map(d=>({id:d.id,...d.data()}));$("bracketProjectsList").innerHTML=latestBracketProjects.map(p=>`<div class="app-card"><div class="post-title">${escapeHTML(p.projectType||"بطولة")}: ${escapeHTML(p.title)} (${p.size})</div><div style="display:grid;grid-template-columns:repeat(2,minmax(276px,1fr));gap:10px;margin-top:8px;direction:ltr;overflow-x:auto;"><div style="display:flex;flex-direction:column;gap:8px;"><strong style="color:#f87171;text-align:center;direction:rtl;">الجهة اليسرى</strong>${(p.slots||[]).filter(x=>x.side==="left").map((x)=>`<div style="height:64px;width:276px;min-width:276px;position:relative;background:rgba(239,68,68,.14);border:1px solid #ef4444;border-radius:8px;display:flex;align-items:center;overflow:hidden;direction:rtl;">${x.imageUrl?`<img src="${escapeHTML(x.imageUrl)}" alt="" style="position:absolute;inset:0;width:276px;height:64px;object-fit:cover;"/>`:""}<span style="position:relative;z-index:1;padding:4px 8px;background:rgba(0,0,0,.68);width:100%;">${escapeHTML(x.name||"مشارك")}</span></div>`).join("")}</div><div style="display:flex;flex-direction:column;gap:8px;"><strong style="color:#60a5fa;text-align:center;direction:rtl;">الجهة اليمنى</strong>${(p.slots||[]).filter(x=>x.side==="right").map((x)=>`<div style="height:64px;width:276px;min-width:276px;position:relative;background:rgba(59,130,246,.14);border:1px solid #3b82f6;border-radius:8px;display:flex;align-items:center;overflow:hidden;direction:rtl;">${x.imageUrl?`<img src="${escapeHTML(x.imageUrl)}" alt="" style="position:absolute;inset:0;width:276px;height:64px;object-fit:cover;"/>`:""}<span style="position:relative;z-index:1;padding:4px 8px;background:rgba(0,0,0,.68);width:100%;">${escapeHTML(x.name||"مشارك")}</span></div>`).join("")}</div></div>${isAdmin?`<div class="grid-2" style="margin-top:8px;"><button class="btn btn-outline btn-sm" data-edit-bracket="${p.id}">تعديل</button><button class="btn btn-danger btn-sm" data-delete-bracket="${p.id}">حذف الجدول</button></div>`:""}</div>`).join("");},()=>{});
-    document.addEventListener("click",async e=>{const d=e.target.closest("[data-delete-bracket]");if(d&&isAdmin&&confirm("حذف جدول البطولة؟")){await deleteDoc(doc(db,"bracket_projects",d.dataset.deleteBracket)).catch(err=>showActionError(err,"تعذر حذف الجدول"));}const ed=e.target.closest("[data-edit-bracket]");if(ed&&isAdmin){const project=latestBracketProjects.find(x=>x.id===ed.dataset.editBracket);if(!project)return;editingBracketProjectId=project.id;$("bracketTitleInput").value=project.title||"";$("bracketProjectTypeInput").value=project.projectType||"بطولة";$("bracketSizeInput").value=String(project.size||8);bracketDraft=project.slots||[];$("bracketBuilderSlots").innerHTML=bracketDraft.map((x,i)=>`<div class="mini-row" style="display:flex;gap:8px;align-items:center;"><span style="color:${x.side==="left"?"#ef4444":"#3b82f6"};">${x.side==="left"?"يسار":"يمين"} ${i+1}</span><input data-slot-name="${i}" value="${escapeHTML(x.name||"")}" placeholder="اسم المشارك ${i+1}"/><input data-slot-file="${i}" type="file" accept="image/*" style="max-width:150px;"/><span>${x.imageUrl?"صورة موجودة":""}</span></div>`).join("");$("adminBracketBuilder").scrollIntoView({behavior:"smooth"});}});
+    document.addEventListener("click",async e=>{const d=e.target.closest("[data-delete-bracket]");if(d&&isAdmin&&await gedrConfirm("حذف جدول البطولة؟")){await deleteDoc(doc(db,"bracket_projects",d.dataset.deleteBracket)).catch(err=>showActionError(err,"تعذر حذف الجدول"));}const ed=e.target.closest("[data-edit-bracket]");if(ed&&isAdmin){const project=latestBracketProjects.find(x=>x.id===ed.dataset.editBracket);if(!project)return;editingBracketProjectId=project.id;$("bracketTitleInput").value=project.title||"";$("bracketProjectTypeInput").value=project.projectType||"بطولة";$("bracketSizeInput").value=String(project.size||8);bracketDraft=project.slots||[];$("bracketBuilderSlots").innerHTML=bracketDraft.map((x,i)=>`<div class="mini-row" style="display:flex;gap:8px;align-items:center;"><span style="color:${x.side==="left"?"#ef4444":"#3b82f6"};">${x.side==="left"?"يسار":"يمين"} ${i+1}</span><input data-slot-name="${i}" value="${escapeHTML(x.name||"")}" placeholder="اسم المشارك ${i+1}"/><input data-slot-file="${i}" type="file" accept="image/*" style="max-width:150px;"/><span>${x.imageUrl?"صورة موجودة":""}</span></div>`).join("");$("adminBracketBuilder").scrollIntoView({behavior:"smooth"});}});
 
     // Quick UID
     $("saveQuickUidBtn").addEventListener("click", () => {
@@ -2331,21 +2404,48 @@ UID: ${uid}
       showToast("تم حفظ UID");
     });
 
-    // Admin Users & Bans
-    // Admin-only listeners: do not request private account lists for ordinary visitors.
+    // Admin Users & Bans — Firestore is the source of truth.
     let adminUsersUnsub = null, adminBansUnsub = null;
+
+    function renderAdminUsers() {
+      const bannedIds = new Set(bannedUsersList.map((b) => b.id));
+      $("secRegisteredAccountsList").innerHTML = registeredUsersSnapshot.map((u) => {
+        const email = String(u.email || "").trim().toLowerCase();
+        const isBanned = (email && bannedIds.has(email)) || bannedIds.has(u.uid);
+        const canBan = u.uid !== currentUser?.uid && (email || u.uid);
+        return `<div class="mini-row">
+          <div style="min-width:0;flex:1"><strong>${escapeHTML(u.displayName || "عضو")}</strong><div style="direction:ltr;text-align:right;overflow-wrap:anywhere;color:var(--muted);font-size:.76rem">${escapeHTML(email || u.uid)}</div></div>
+          ${canBan ? (isBanned ? `<span class="t-chip">محظور</span>` : `<button class="btn-danger" type="button" data-ban-user="${escapeHTML(u.uid)}">حظر العضو</button>`) : ""}
+        </div>`;
+      }).join("") || `<p class="empty-msg">لا يوجد أعضاء مسجلون حالياً.</p>`;
+    }
+
+    function renderAdminBans() {
+      $("secBannedCount").textContent = String(bannedUsersList.length);
+      $("secBannedAccountsList").innerHTML = bannedUsersList.map((b) => {
+        const label = b.email || b.uid || b.id;
+        return `<div class="mini-row banned">
+          <div style="min-width:0;flex:1"><strong style="direction:ltr;display:block;overflow-wrap:anywhere">${escapeHTML(label)}</strong>
+            <div style="font-size:.75rem;color:var(--muted)">السبب: ${escapeHTML(b.reason || "لم يحدد")}</div>
+            <div style="font-size:.72rem;color:var(--muted)">تاريخ الحظر: ${escapeHTML(displayDate(b.bannedAt))}</div>
+          </div>
+          <button class="btn-unban" type="button" data-unban-id="${escapeHTML(b.id)}">إلغاء الحظر</button>
+        </div>`;
+      }).join("") || `<p class="empty-msg">لا يوجد محظورون حالياً.</p>`;
+      renderAdminUsers();
+    }
+
     function syncAdminPrivateListeners() {
       if (isAdmin && !adminUsersUnsub) {
         adminUsersUnsub = onSnapshot(collection(db, "registered_users"), (s) => {
           registeredUsersSnapshot = s.docs.map((d) => ({ uid: d.id, ...d.data() }));
           $("secTotalUsersCount").textContent = String(registeredUsersSnapshot.length);
           $("secOnlineCount").textContent = String(registeredUsersSnapshot.filter((u) => u.online).length);
-          $("secRegisteredAccountsList").innerHTML = registeredUsersSnapshot.map((u) => `<div class="mini-row"><span>${escapeHTML(u.displayName || "عضو")} (${escapeHTML(u.email || "")})</span></div>`).join("");
+          renderAdminUsers();
         }, (err) => showActionError(err, "تعذر تحميل قائمة الأعضاء"));
         adminBansUnsub = onSnapshot(collection(db, "banned_users"), (s) => {
           bannedUsersList = s.docs.map((d) => ({ id: d.id, ...d.data() }));
-          $("secBannedCount").textContent = String(bannedUsersList.length);
-          $("secBannedAccountsList").innerHTML = bannedUsersList.map((b) => `<div class="mini-row banned"><span>${escapeHTML(b.email || b.id)}</span></div>`).join("") || `<p class="empty-msg">لا يوجد محظورون.</p>`;
+          renderAdminBans();
         }, (err) => showActionError(err, "تعذر تحميل قائمة المحظورين"));
       } else if (!isAdmin) {
         adminUsersUnsub?.(); adminUsersUnsub = null;
@@ -2353,17 +2453,146 @@ UID: ${uid}
         registeredUsersSnapshot = []; bannedUsersList = [];
       }
     }
+
+    async function writeBanRecord(id, data) {
+      await setDoc(doc(db, "banned_users", id), data);
+      addDoc(collection(db, "audit_logs"), {
+        action: "ban", targetId: id, targetEmail: data.email || "", reason: data.reason || "",
+        adminUid: currentUser?.uid || "", adminEmail: currentUser?.email || "", createdAt: serverTimestamp()
+      }).catch(() => {});
+    }
+
     $("manualBanForm").addEventListener("submit", async (e) => {
       e.preventDefault(); if (!isAdmin) return;
       const email = $("manualBanEmailInput").value.trim().toLowerCase();
-      await setDoc(doc(db, "banned_users", email), { email, reason: $("manualBanReasonInput").value.trim(), bannedAt: serverTimestamp() });
-      e.target.reset(); showToast("تم الحظر");
+      const reason = cleanText($("manualBanReasonInput").value, 300);
+      if (!email) return;
+      const submit = e.submitter;
+      if (submit) { submit.disabled = true; submit.textContent = "جارٍ الحظر..."; }
+      try {
+        await writeBanRecord(email, { email, reason, bannedAt: serverTimestamp(), bannedBy: currentUser?.email || "" });
+        e.target.reset(); showToast("تم حظر الحساب بنجاح");
+      } catch (err) { showActionError(err, "تعذر الحظر. تحقق من صلاحيات Firestore."); }
+      finally { if (submit) { submit.disabled = false; submit.textContent = "حظر نهائياً"; } }
     });
+
+    document.addEventListener("click", async (e) => {
+      const banBtn = e.target.closest("[data-ban-user]");
+      if (banBtn && isAdmin) {
+        const user = registeredUsersSnapshot.find((u) => u.uid === banBtn.dataset.banUser);
+        if (!user || user.uid === currentUser?.uid) return;
+        const email = String(user.email || "").trim().toLowerCase();
+        const id = email || user.uid;
+        if (!await gedrConfirm(`تأكيد حظر ${email || user.displayName || user.uid}؟`)) return;
+        banBtn.disabled = true;
+        try {
+          await writeBanRecord(id, { email, uid: user.uid, displayName: cleanText(user.displayName || "", 80), reason: "حظر من قائمة إدارة الأمان", bannedAt: serverTimestamp(), bannedBy: currentUser?.email || "" });
+          showToast("تم حظر العضو بنجاح");
+        } catch (err) { showActionError(err, "تعذر حظر العضو"); }
+        finally { banBtn.disabled = false; }
+        return;
+      }
+
+      const unbanBtn = e.target.closest("[data-unban-id]");
+      if (unbanBtn && isAdmin) {
+        const id = unbanBtn.dataset.unbanId;
+        const record = bannedUsersList.find((b) => b.id === id);
+        if (!record || !await gedrConfirm(`هل تريد إلغاء حظر ${record.email || record.uid || id}؟`)) return;
+        unbanBtn.disabled = true; unbanBtn.textContent = "جارٍ الإلغاء...";
+        try {
+          const paired = record.uid && bannedUsersList.find((b) => b.id === record.uid && (b.email === record.email || !b.email));
+          await deleteDoc(doc(db, "banned_users", id));
+          if (paired && paired.id !== id) await deleteDoc(doc(db, "banned_users", paired.id));
+          addDoc(collection(db, "audit_logs"), {
+            action: "unban", targetId: id, targetEmail: record.email || "",
+            adminUid: currentUser?.uid || "", adminEmail: currentUser?.email || "", createdAt: serverTimestamp()
+          }).catch(() => {});
+          showToast("تم إلغاء الحظر بنجاح");
+        } catch (err) { showActionError(err, "تعذر إلغاء الحظر. تحقق من صلاحيات Firestore."); }
+        finally { unbanBtn.disabled = false; unbanBtn.textContent = "إلغاء الحظر"; }
+      }
+
+    });
+
+    // ===== GEDR FIRE enhancements: search, sharing, notifications, player profiles, registrations, seasons =====
+    const gedrConfirm = (message, title = "تأكيد العملية") => new Promise(resolve => {
+      const modal=$("gedrConfirmModal"); if(!modal){resolve(window.confirm(message));return;}
+      $("gedrConfirmTitle").textContent=title; $("gedrConfirmMessage").textContent=message; modal.classList.remove("hidden");
+      const yes=$("gedrConfirmYes"), no=$("gedrConfirmNo");
+      const finish=(v)=>{modal.classList.add("hidden");yes.removeEventListener("click",onYes);no.removeEventListener("click",onNo);resolve(v);};
+      const onYes=()=>finish(true), onNo=()=>finish(false); yes.addEventListener("click",onYes);no.addEventListener("click",onNo);
+    });
+    const gedrPrompt = (message, value="") => new Promise(resolve=>{const modal=$("gedrPromptModal"),input=$("gedrPromptInput");$("gedrPromptTitle").textContent=message;input.value=value;modal.classList.remove("hidden");input.focus();const yes=$("gedrPromptYes"),no=$("gedrPromptNo");const finish=v=>{modal.classList.add("hidden");yes.removeEventListener("click",onYes);no.removeEventListener("click",onNo);resolve(v);};const onYes=()=>finish(input.value),onNo=()=>finish(null);yes.addEventListener("click",onYes);no.addEventListener("click",onNo);});
+    // Use a branded confirmation dialog for destructive actions.
+    // (Existing confirm call sites below are awaited in their async handlers.)
+
+    // Search and category filters for existing live-rendered lists.
+    let gedrTourFilter="all";
+    const filterNews=()=>{const q=cleanText($("gedrNewsSearch")?.value||"",100).toLocaleLowerCase("ar"),cat=$("gedrNewsCategory")?.value||"all";document.querySelectorAll("[data-news-card]").forEach(card=>{const d=latestNewsDocs.find(x=>x.id===card.dataset.newsCard);const ok=d&&(!q||(`${d.title||""} ${d.body||""}`).toLocaleLowerCase("ar").includes(q))&&(cat==="all"||d.category===cat);card.classList.toggle("hidden",!ok);});};
+    $("gedrNewsSearch")?.addEventListener("input",filterNews); $("gedrNewsCategory")?.addEventListener("change",filterNews);
+    const filterLeaderboard=()=>{const q=cleanText($("gedrLeaderboardSearch")?.value||"",80).toLocaleLowerCase("ar");document.querySelectorAll("#clanLeaderboardTableBody tr,#contestLeaderboardTableBody tr").forEach(row=>row.classList.toggle("hidden",!!q&&!row.textContent.toLocaleLowerCase("ar").includes(q)));};
+    $("gedrLeaderboardSearch")?.addEventListener("input",filterLeaderboard);
+    document.querySelectorAll("[data-lb]").forEach(b=>b.addEventListener("click",()=>setTimeout(filterLeaderboard,0)));
+    $("gedrTournamentFilters")?.addEventListener("click",e=>{const b=e.target.closest("[data-tour-filter]");if(!b)return;gedrTourFilter=b.dataset.tourFilter;$("gedrTournamentFilters").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll("[data-tour-card]").forEach(card=>card.classList.toggle("hidden",gedrTourFilter!=="all"&&card.dataset.status!==gedrTourFilter));});
+
+    // Share buttons are added to the live article cards without changing their data contracts.
+    const shareGedr=async(title,text,url=location.href)=>{try{if(navigator.share)await navigator.share({title,text,url});else if(navigator.clipboard){await navigator.clipboard.writeText(url);showToast("تم نسخ الرابط");}else showToast("المشاركة غير مدعومة على هذا الجهاز");}catch(err){if(err?.name!=="AbortError")showToast("تعذرت المشاركة");}};
+    document.addEventListener("click",e=>{const b=e.target.closest("[data-gedr-share]");if(!b)return;const kind=b.dataset.kind,id=b.dataset.id;const item=kind==="news"?latestNewsDocs.find(x=>x.id===id):latestTournamentDocs.find(x=>x.id===id);if(item)shareGedr(item.title||"GEDR FIRE",item.body||item.notes||"من GEDR FIRE",location.href.split("#")[0]+"#"+(kind==="news"?"newsPage":"tournamentsPage"));});
+    const shareObserver=new MutationObserver(()=>{
+      document.querySelectorAll("[data-news-card]").forEach(card=>{if(!card.querySelector("[data-gedr-share]")){const id=card.dataset.newsCard;const btn=document.createElement("button");btn.type="button";btn.className="btn btn-outline btn-sm gedr-share";btn.dataset.gedrShare="";btn.dataset.kind="news";btn.dataset.id=id;btn.textContent="مشاركة الخبر";card.appendChild(btn);}});
+      document.querySelectorAll("[data-tour-card]").forEach(card=>{if(!card.querySelector("[data-gedr-share]")){const btn=document.createElement("button");btn.type="button";btn.className="btn btn-outline btn-sm gedr-share";btn.dataset.gedrShare="";btn.dataset.kind="tournament";btn.dataset.id=card.dataset.tourCard;btn.textContent="مشاركة البطولة";card.appendChild(btn);}});
+    });
+    shareObserver.observe($("newsList"),{childList:true,subtree:true}); shareObserver.observe($("tournamentsList"),{childList:true,subtree:true});
+
+    // Back-to-top helper for mobile and desktop.
+    const topBtn=$("gedrBackToTop"); window.addEventListener("scroll",()=>topBtn?.classList.toggle("visible",window.scrollY>420),{passive:true}); topBtn?.addEventListener("click",()=>window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}));
+    $("gedrFontSize")?.addEventListener("input",e=>{const v=Math.max(14,Math.min(20,Number(e.target.value)||16));storage.set("gedr_font_size",String(v));document.documentElement.style.fontSize=v+"px";$("gedrFontSizeValue").textContent=v+"px";});
+
+    // Notification center: one document per recipient in user_notifications.
+    let gedrNotificationUnsub=null, gedrNotifications=[];
+    const renderGedrNotifications=()=>{const unread=gedrNotifications.filter(n=>!n.read).length;$("gedrUnreadCount").textContent=String(unread);$("gedrUnreadCount").classList.toggle("hidden",!unread);$("gedrNotificationList").innerHTML=gedrNotifications.map(n=>`<article class="gedr-notice-item ${n.read?"":"unread"}"><strong>${escapeHTML(n.title||"إشعار GEDR")}</strong><p style="margin-top:4px;font-size:.84rem;white-space:pre-wrap">${escapeHTML(n.body||"")}</p><small style="color:var(--muted)">${escapeHTML(displayDate(n.createdAt))}</small>${n.read?"":`<button class="btn btn-outline btn-sm" data-gedr-read="${escapeHTML(n.id)}" style="margin-top:6px">تحديد كمقروء</button>`}</article>`).join("")||`<div class="gedr-empty">لا توجد إشعارات حالياً.</div>`;};
+    const stopGedrNotifications=()=>{gedrNotificationUnsub?.();gedrNotificationUnsub=null;gedrNotifications=[];renderGedrNotifications();};
+    const startGedrNotifications=uid=>{stopGedrNotifications();if(!uid||isGuest)return;gedrNotificationUnsub=onSnapshot(query(collection(db,"user_notifications"),where("userId","==",uid)),snap=>{gedrNotifications=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>{const ta=a.createdAt?.toMillis?.()||0,tb=b.createdAt?.toMillis?.()||0;return tb-ta;});renderGedrNotifications();},err=>{console.warn("Notifications unavailable",err);$("gedrNotificationList").innerHTML=`<div class="gedr-empty">تعذر تحميل الإشعارات. راجع قواعد Firestore.</div>`;});};
+    $("gedrNotificationToggle")?.addEventListener("click",()=>$("gedrNotificationPanel").classList.toggle("hidden")); $("gedrCloseNotifications")?.addEventListener("click",()=>$("gedrNotificationPanel").classList.add("hidden"));
+    $("gedrNotificationList")?.addEventListener("click",async e=>{const b=e.target.closest("[data-gedr-read]");if(!b||!currentUser)return;try{await updateDoc(doc(db,"user_notifications",b.dataset.gedrRead),{read:true});}catch(err){showActionError(err,"تعذر تحديث الإشعار");}});
+    $("gedrMarkAllRead")?.addEventListener("click",async()=>{if(!currentUser)return;const pending=gedrNotifications.filter(n=>!n.read);for(const n of pending){try{await updateDoc(doc(db,"user_notifications",n.id),{read:true});}catch(err){showActionError(err,"تعذر تحديث الإشعارات");break;}}});
+    $("gedrAdminNotifyForm")?.addEventListener("submit",async e=>{e.preventDefault();if(!isAdmin)return;const uid=cleanText($("gedrNotifyTargetUid").value,128),title=cleanText($("gedrNotifyTitle").value,100),body=cleanText($("gedrNotifyBody").value,500);if(!uid||!title)return;const btn=e.submitter;if(btn){btn.disabled=true;btn.textContent="جارٍ الإرسال...";}try{await addDoc(collection(db,"user_notifications"),{userId:uid,title,body,read:false,createdAt:serverTimestamp(),createdBy:currentUser.uid});e.target.reset();showToast("تم إرسال الإشعار");}catch(err){showActionError(err,"تعذر إرسال الإشعار؛ راجع قواعد Firestore");}finally{if(btn){btn.disabled=false;btn.textContent="إرسال الإشعار";}}});
+
+    // Player profile. Images are stored at player_profiles/{uid}/avatar.
+    let gedrPlayerProfile=null;
+    const loadGedrPlayerProfile=async()=>{if(!currentUser||isGuest)return;try{const snap=await getDoc(doc(db,"player_profiles",currentUser.uid));gedrPlayerProfile=snap.exists()?snap.data():{};$("gedrPlayerDisplayName").value=gedrPlayerProfile.displayName||getNick(currentUser.uid)||currentUser.displayName||"";$("quickUidInput").value=gedrPlayerProfile.gameUid||storage.get("gedr_quick_uid_"+currentUser.uid)||"";$("gedrPlayerAvatar").src=gedrPlayerProfile.avatarUrl||"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect width='100%25' height='100%25' fill='%23222232'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' fill='%23ffd966' font-size='32'%3EG%3C/text%3E%3C/svg%3E";$("earnedBadgesList").innerHTML=(gedrPlayerProfile.badges||[]).map(x=>`<span class="badge-tag">${escapeHTML(x)}</span>`).join("")||`<div class="gedr-empty">لا توجد شارات مسجلة بعد.</div>`;const [contests,tryouts]=await Promise.all([getDocs(query(collection(db,"contest_registrations"),where("userId","==",currentUser.uid))),getDocs(query(collection(db,"clan_tryouts"),where("userId","==",currentUser.uid)))]);$("gedrPlayerProfileMeta").textContent=`سجل المشاركات: ${contests.size} مسابقة و${tryouts.size} طلب اختبار. UID الحساب: ${currentUser.uid}`;}catch(err){console.warn("Player profile load:",err);$("gedrPlayerProfileMeta").textContent="تعذر تحميل بيانات الملف. قد تحتاج إلى تحديث قواعد Firestore.";}};
+    $("gedrSavePlayerProfile")?.addEventListener("click",async()=>{if(!requireGoogle())return;const btn=$("gedrSavePlayerProfile");btn.disabled=true;try{let avatarUrl=gedrPlayerProfile?.avatarUrl||"";const file=$("gedrAvatarInput").files[0];if(file){if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>3*1024*1024)throw new Error("اختر صورة JPG أو PNG أو WEBP بحجم لا يتجاوز 3MB");const r=storageRef(cloudStorage,`player_profiles/${currentUser.uid}/avatar`);await uploadBytes(r,file,{contentType:file.type});avatarUrl=await getDownloadURL(r);}const gameUid=cleanText($("quickUidInput").value,40),displayName=cleanText($("gedrPlayerDisplayName").value,36);await setDoc(doc(db,"player_profiles",currentUser.uid),{uid:currentUser.uid,email:currentUser.email||"",displayName,gameUid,avatarUrl,updatedAt:serverTimestamp()},{merge:true});storage.set("gedr_quick_uid_"+currentUser.uid,gameUid);$("gedrPlayerAvatar").src=avatarUrl||$("gedrPlayerAvatar").src;showToast("تم حفظ ملف اللاعب");}catch(err){showActionError(err,err.message||"تعذر حفظ الملف؛ تحقق من قواعد Firestore وStorage");}finally{btn.disabled=false;}});
+
+    // Tournament registration with a fixed user+tournament document ID and atomic seat counter.
+    async function registerGedrTournament(tournamentId){if(!requireGoogle())return;const t=latestTournamentDocs.find(x=>x.id===tournamentId);if(!t)return;if(t.status!=="مفتوح"){showToast("التسجيل غير متاح لهذه البطولة");return;}try{await runTransaction(db,async tx=>{const tr=doc(db,"tournaments",tournamentId),reg=doc(db,"tournament_registrations",`${tournamentId}_${currentUser.uid}`);const [ts,rs]=await Promise.all([tx.get(tr),tx.get(reg)]);if(!ts.exists())throw new Error("البطولة غير موجودة");if(rs.exists())throw new Error("سبق أن سجلت في هذه البطولة");const data=ts.data(),max=Number(data.maxSeats)||0,count=Number(data.registeredCount)||0;if(max>0&&count>=max)throw new Error("اكتملت المقاعد");tx.set(reg,{tournamentId,userId:currentUser.uid,userEmail:currentUser.email||"",displayName:getNick(currentUser.uid)||currentUser.displayName||"لاعب",createdAt:serverTimestamp()});tx.update(tr,{registeredCount:count+1});});const button=document.querySelector(`[data-gedr-register="${tournamentId}"]`);if(button){button.disabled=true;button.textContent="تم التسجيل";}showToast("تم تسجيلك في البطولة");}catch(err){if(err.message==="سبق أن سجلت في هذه البطولة"){const button=document.querySelector(`[data-gedr-register="${tournamentId}"]`);if(button){button.disabled=true;button.textContent="تم التسجيل مسبقاً";}}showActionError(err,err.message||"تعذر التسجيل. تحقق من قواعد Firestore");}}
+    document.addEventListener("click",e=>{const b=e.target.closest("[data-gedr-register]");if(b)registerGedrTournament(b.dataset.gedrRegister);});
+    // Seasons archive: administrator stores a truthful summary; public users can read it.
+    let gedrSeasonUnsub=null, gedrSeasonDocs=[];
+    const renderGedrSeasons=()=>{$("gedrSeasonList").innerHTML=gedrSeasonDocs.map(x=>`<article class="gedr-season-card"><strong>${escapeHTML(x.title||"موسم")}</strong><p style="font-size:.82rem;color:var(--muted);margin-top:4px">${escapeHTML(x.description||"")}</p><small style="color:var(--muted)">${escapeHTML(displayDate(x.createdAt))}</small>${isAdmin?`<button class="btn btn-danger btn-sm" data-gedr-delete-season="${escapeHTML(x.id)}" style="margin-top:8px">حذف الأرشيف</button>`:""}</article>`).join("")||`<div class="gedr-empty">لا توجد مواسم مؤرشفة بعد.</div>`;};
+    const startGedrSeasons=()=>{if(gedrSeasonUnsub)return;gedrSeasonUnsub=onSnapshot(query(collection(db,"seasons"),orderBy("createdAt","desc")),snap=>{gedrSeasonDocs=snap.docs.map(d=>({id:d.id,...d.data()}));renderGedrSeasons();},err=>{$("gedrSeasonList").textContent="تعذر تحميل الأرشيف؛ راجع قواعد Firestore.";console.warn(err);});};
+    startGedrSeasons();
+    $("gedrSeasonToggle")?.addEventListener("click",()=>$("gedrSeasonForm").classList.toggle("hidden"));
+    $("gedrSeasonForm")?.addEventListener("submit",async e=>{e.preventDefault();if(!isAdmin)return;try{await addDoc(collection(db,"seasons"),{title:cleanText($("gedrSeasonTitle").value,90),description:cleanText($("gedrSeasonDescription").value,500),tournamentCount:latestTournamentDocs.length,tournaments:latestTournamentDocs.map(t=>({id:t.id,title:cleanText(t.title,100),mode:cleanText(t.mode,30),prize:cleanText(t.prize,100),status:cleanText(t.status,30),registeredCount:Number(t.registeredCount)||0,maxSeats:Number(t.maxSeats)||0})),leaderboards:{clan:clanTop3.map(x=>({name:cleanText(x.name,80),points:Number(x.points)||0})),contests:contestTop3.map(x=>({name:cleanText(x.name,80),points:Number(x.points)||0}))},createdAt:serverTimestamp(),createdBy:currentUser.uid});e.target.reset();e.target.classList.add("hidden");showToast("تمت أرشفة الموسم");}catch(err){showActionError(err,"تعذر أرشفة الموسم");}});
+    document.addEventListener("click",async e=>{const b=e.target.closest("[data-gedr-delete-season]");if(b&&isAdmin&&await gedrConfirm("حذف سجل الموسم من الأرشيف؟")){try{await deleteDoc(doc(db,"seasons",b.dataset.gedrDeleteSeason));showToast("تم حذف الموسم");}catch(err){showActionError(err,"تعذر حذف الموسم");}}});
+
+    // Per-user listeners are started from syncUI after Firebase authentication resolves.
+
+    // Existing screen renderers receive search and registration/share controls through a safe observer.
+    const renderEnhancementsObserver=new MutationObserver(()=>{
+      document.querySelectorAll("#tournamentsList .post-item").forEach((card,i)=>{const t=latestTournamentDocs[i];if(!t)return;card.dataset.tourCard=t.id;card.dataset.status=t.status||"";const count=Number(t.registeredCount)||0,max=Number(t.maxSeats)||0;let info=card.querySelector(".gedr-seat-info");if(!info){info=document.createElement("div");info.className="gedr-seat-info";card.appendChild(info);}info.innerHTML=`<div style="font-size:.78rem;color:var(--muted);margin-top:7px">المقاعد المسجلة: ${count}${max?` / ${max}`:" / غير محدود"}</div>${max?`<div class="gedr-progress"><span style="width:${Math.min(100,count/max*100)}%"></span></div>`:""}`;if(!card.querySelector("[data-gedr-register]")){const btn=document.createElement("button");btn.type="button";btn.className="btn btn-gold btn-sm";btn.dataset.gedrRegister=t.id;btn.textContent="التسجيل في البطولة";btn.disabled=t.status!=="مفتوح"||(max>0&&count>=max);card.appendChild(btn);}});
+    });
+    renderEnhancementsObserver.observe($("tournamentsList"),{childList:true,subtree:true});
+
+    // Patch admin season visibility after role sync and populate profile whenever its page is opened.
+    document.addEventListener("click",e=>{if(e.target.closest('[data-open="profileHubPage"]'))setTimeout(loadGedrPlayerProfile,100);});
+
+    // Update SW cache key after this build; sw.js itself should use the same cache version.
+
   </script>
 
   <script>
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=5').catch((err) => console.warn('Service worker registration failed:', err)));
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=7').catch((err) => console.warn('Service worker registration failed:', err)));
     }
   </script>
 
