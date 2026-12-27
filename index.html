@@ -801,7 +801,43 @@
 
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  </style>
+  
+    /* GEDR FIRE gold/black tournament bracket */
+    .bracket-project{overflow:hidden;margin-top:14px;border:1px solid rgba(230,187,55,.42);}
+    .bracket-project-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;}
+    .bracket-project-head h3{margin:0 0 7px;color:var(--gold-bright);font-size:1.08rem;}
+    .bracket-status{display:inline-flex;align-items:center;border:1px solid rgba(230,187,55,.55);border-radius:999px;padding:4px 12px;color:#f5d66c;background:rgba(230,187,55,.09);font-size:.78rem;font-weight:800;}
+    .bracket-admin-actions{display:flex;gap:7px;flex-wrap:wrap;}
+    .bracket-scroll{width:100%;overflow-x:auto;overflow-y:hidden;padding:18px 8px 24px;border-radius:14px;background:linear-gradient(145deg,#09090d,#14131a 55%,#09090d);border:1px solid rgba(230,187,55,.22);-webkit-overflow-scrolling:touch;}
+    .bracket-board{display:grid;grid-template-columns:repeat(4,276px) 276px repeat(4,276px);gap:18px;align-items:center;width:max-content;min-height:690px;margin:auto;padding:12px 18px;}
+    .bracket-column{position:relative;display:grid;grid-template-rows:repeat(8,64px);row-gap:20px;width:276px;height:652px;align-items:center;}
+    .bracket-slot-wrap{position:relative;width:276px;height:64px;grid-column:1;}
+    .bracket-slot{position:relative;width:276px;min-width:276px;height:64px;box-sizing:border-box;overflow:hidden;border:1.5px solid #b99325;border-radius:10px;background:linear-gradient(135deg,#171720,#09090e);box-shadow:inset 0 0 16px rgba(234,190,58,.07),0 3px 12px rgba(0,0,0,.35);}
+    .bracket-slot:after{content:"";position:absolute;inset:0;border:1px solid rgba(255,221,112,.12);border-radius:9px;pointer-events:none;}
+    .bracket-slot img{display:block;width:276px;height:64px;object-fit:cover;}
+    .bracket-empty{display:flex;width:100%;height:100%;align-items:center;justify-content:center;color:rgba(240,205,105,.28);font-size:.8rem;}
+    .bracket-champion{border:2px solid #f0c84e;box-shadow:0 0 18px rgba(240,200,78,.22),inset 0 0 18px rgba(240,200,78,.1);}
+    .bracket-crown{height:30px;display:flex;align-items:center;justify-content:center;font-size:25px;filter:drop-shadow(0 2px 5px rgba(240,200,78,.5));}
+    .round-center .bracket-slot-wrap{height:98px;transform:translateY(-15px);}
+    .round-center .bracket-slot{margin-top:30px;}
+    .bracket-editor-slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin:12px 0;}
+    .bracket-edit-row{min-width:0;padding:9px;border:1px solid var(--border);border-radius:10px;background:rgba(255,255,255,.025);}
+    .bracket-edit-row>label:first-child{display:block;margin-bottom:7px;color:var(--gold-bright);font-size:.78rem;font-weight:800;}
+    .bracket-edit-row input[type=file]{display:block;width:100%;max-width:100%;font-size:.72rem;color:var(--muted);}
+    .bracket-clear-label{display:flex;align-items:center;gap:6px;margin-top:7px;color:var(--muted);font-size:.72rem;}
+    .bracket-clear-label input{accent-color:#e7bd43;}
+    .bracket-has-image{color:#e7bd43;}
+    .bracket-column:nth-child(-n+4)::after{content:"";position:absolute;right:-9px;top:32px;bottom:32px;border-right:2px solid rgba(226,185,61,.65);pointer-events:none;}
+    .bracket-column:nth-child(-n+4) .bracket-slot-wrap::after{content:"";position:absolute;right:-18px;top:31px;width:18px;border-top:2px solid rgba(226,185,61,.65);}
+    .bracket-column:nth-child(n+6)::after{content:"";position:absolute;left:-9px;top:32px;bottom:32px;border-left:2px solid rgba(226,185,61,.65);pointer-events:none;}
+    .bracket-column:nth-child(n+6) .bracket-slot-wrap::before{content:"";position:absolute;left:-18px;top:31px;width:18px;border-top:2px solid rgba(226,185,61,.65);}
+    @media(max-width:600px){
+      .bracket-scroll{margin-inline:-4px;width:calc(100% + 8px);}
+      .bracket-board{margin:0;gap:14px;padding-inline:10px;}
+      .bracket-project-head{align-items:flex-start;}
+      .bracket-admin-actions{width:100%;}
+    }
+</style>
 </head>
 <body>
   <div id="networkBanner" class="network-banner hidden">⚠️ انقطع الاتصال بالإنترنت — يتم إعادة المحاولة تلقائياً</div>
@@ -980,53 +1016,29 @@
       </div>
 
       <div id="adminTournamentControls" class="app-card hidden">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <strong style="color:var(--gold-bright);">إدارة البطولات</strong>
-          <button id="toggleCreateTournamentBtn" class="btn btn-outline btn-sm" type="button">+ إضافة</button>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <strong style="color:var(--gold-bright);">إدارة جداول البطولات</strong>
+          <button id="toggleCreateTournamentBtn" class="btn btn-gold btn-sm" type="button">+ إنشاء مسابقة</button>
         </div>
-        <form id="createTournamentForm" class="hidden" style="margin-top:10px;">
-          <div class="form-group"><input id="tourTitleInput" type="text" placeholder="اسم البطولة" required /></div>
-          <div class="grid-2 form-group">
-            <select id="tourModeInput"><option value="سولو">سولو</option><option value="ديو">ديو</option><option value="سكواد">سكواد</option></select>
-            <input id="tourPrizeInput" type="text" placeholder="الجائزة" required />
+        <form id="createTournamentForm" class="hidden" style="margin-top:12px;">
+          <div class="form-group">
+            <input id="tourTitleInput" type="text" maxlength="100" placeholder="عنوان المسابقة" required />
           </div>
-          <div class="grid-2 form-group">
-            <input id="tourDateInput" type="datetime-local" required />
-            <select id="tourStatusInput"><option value="مفتوح">مفتوح</option><option value="قريباً">قريباً</option><option value="مغلق">مغلق</option></select>
+          <div class="form-group">
+            <select id="tourStatusInput">
+              <option value="مفتوح">مفتوح</option>
+              <option value="قريباً">قريباً</option>
+              <option value="انتهى التسجيل">انتهى التسجيل</option>
+              <option value="انتهت المسابقة">انتهت المسابقة</option>
+            </select>
           </div>
-          <div class="form-group"><input id="tourNotesInput" type="text" placeholder="ملاحظات اختيارية" /></div>
-          <button class="btn btn-gold btn-block btn-sm" type="submit">نشر البطولة</button>
+          <div id="bracketEditorSlots" class="bracket-editor-slots"></div>
+          <button id="publishBracketBtn" class="btn btn-gold btn-block btn-sm" type="submit">نشر المسابقة</button>
+          <button id="cancelBracketEditBtn" class="btn btn-outline btn-block btn-sm" type="button" style="margin-top:7px;">إلغاء</button>
         </form>
       </div>
 
-      <div id="tournamentsList" class="app-card"><p class="empty-msg">جاري تحميل البطولات...</p></div>
-      <div id="adminBracketBuilder" class="app-card hidden"><strong style="color:var(--gold-bright);">إنشاء جدول بطولة / فعالية</strong><input id="bracketTitleInput" placeholder="اسم المشروع" style="margin-top:8px;" /><select id="bracketProjectTypeInput" style="margin-top:8px;"><option value="بطولة">بطولة</option><option value="فعاليات">فعاليات</option></select><select id="bracketSizeInput" style="margin-top:8px;"><option value="8">8 مشاركين</option><option value="16">16 مشاركاً</option><option value="32">32 مشاركاً</option></select><button id="buildBracketBtn" class="btn btn-outline btn-block btn-sm" type="button" style="margin-top:8px;">إنشاء الخانات</button><div id="bracketBuilderSlots" style="margin-top:10px;"></div><button id="saveBracketProjectBtn" class="btn btn-gold btn-block btn-sm" type="button" style="margin-top:8px;">حفظ الجدول</button></div><div id="bracketProjectsList"></div>
-
-      <div class="app-card">
-        <strong style="color:var(--gold-bright);">🗂️ جدول المواجهات (Bracket)</strong>
-        <div id="adminBracketControls" class="hidden" style="margin-top:10px;">
-          <div class="grid-2 form-group">
-            <input id="matchTeam1Input" type="text" placeholder="الفريق 1" />
-            <input id="matchTeam2Input" type="text" placeholder="الفريق 2" />
-          </div>
-          <div class="grid-2 form-group">
-            <select id="matchGroupSelect"><option value="Group A">Group A</option><option value="Group B">Group B</option><option value="نهائي">نهائي</option></select>
-            <input id="matchResultInput" type="text" placeholder="النتيجة" />
-          </div>
-          <button id="addBracketMatchBtn" class="btn btn-outline btn-sm btn-block" type="button">+ إضافة مواجهة</button>
-        </div>
-        <div id="bracketMatchesList" style="margin-top:10px;"></div>
-      </div>
-
-      <div class="app-card">
-        <strong style="color:var(--gold-bright);">🔄 قائمة البدلاء</strong>
-        <div class="grid-2" style="margin-top:8px;">
-          <input id="subPlayerNameInput" type="text" placeholder="الاسم" />
-          <input id="subPlayerUidInput" type="text" placeholder="UID" />
-        </div>
-        <button id="addSubstituteBtn" class="btn btn-outline btn-sm btn-block" style="margin-top:8px;" type="button">تسجيل كبديل</button>
-        <div id="substitutesList" style="margin-top:8px;"></div>
-      </div>
+      <div id="bracketProjectsList"><p class="empty-msg">جاري تحميل البطولات...</p></div>
     </section>
 
     <!-- 3) شاشة المتصدرين -->
@@ -1982,12 +1994,10 @@
         $("adminNewsControls").classList.toggle("hidden", !isAdmin);
         $("adminPollControls").classList.toggle("hidden", !isAdmin);
         $("adminTournamentControls").classList.toggle("hidden", !isAdmin);
-        $("adminBracketControls").classList.toggle("hidden", !isAdmin);
         $("adminClanLeaderboardEditor").classList.toggle("hidden", !isAdmin);
         $("adminContestLeaderboardEditor").classList.toggle("hidden", !isAdmin);
         $("adminHallControls").classList.toggle("hidden", !isAdmin);
         $("adminRulesControls").classList.toggle("hidden", !isAdmin);
-        $("adminBracketBuilder").classList.toggle("hidden", !isAdmin);
         if (isAdmin && !storage.get("gedr_default_rules_seeded")) { storage.set("gedr_default_rules_seeded","1"); [["weapons_banned","الأسلحة الممنوعة"],["weapons_allowed","الأسلحة المسموحة"],["characters_banned","الشخصيات الممنوعة"],["characters_allowed","الشخصيات المسموحة"]].forEach(([id,title])=>setDoc(doc(db,"competition_rules",id),{title,competition:"قواعد عامة",items:[],createdAt:serverTimestamp()},{merge:true}).catch(()=>{})); }
         $("rosterAdminColHead").classList.toggle("hidden", !isAdmin);
 
@@ -2221,50 +2231,7 @@
       const de=e.target.closest("[data-delete-poll]");if(de&&isAdmin&&confirm("حذف التصويت؟")){try{await deleteDoc(doc(db,"polls",de.dataset.deletePoll));showToast("تم حذف التصويت");}catch(err){showActionError(err,"تعذر حذف التصويت");}}
     });
 
-    // Tournaments
-    $("toggleCreateTournamentBtn").addEventListener("click", () => $("createTournamentForm").classList.toggle("hidden"));
-    $("createTournamentForm").addEventListener("submit", async (e) => {
-      e.preventDefault(); if (!isAdmin) return;
-      const data={title:$("tourTitleInput").value.trim(),mode:$("tourModeInput").value,prize:$("tourPrizeInput").value.trim(),startTime:$("tourDateInput").value,status:$("tourStatusInput").value,notes:$("tourNotesInput").value.trim(),updatedAt:serverTimestamp()};
-      if(e.target.dataset.editId){await updateDoc(doc(db,"tournaments",e.target.dataset.editId),data);delete e.target.dataset.editId;}else await addDoc(collection(db,"tournaments"),{...data,createdAt:serverTimestamp()});
-      e.target.reset(); $("createTournamentForm").classList.add("hidden"); showToast("تم حفظ البطولة");
-    });
-    onSnapshot(query(collection(db, "tournaments"), orderBy("createdAt", "desc")), (s) => {
-      latestTournamentDocs = s.docs.map((d) => ({ id: d.id, ...d.data() }));
-      $("tournamentsCountBadge").textContent = `${latestTournamentDocs.length} بطولة`;
-      $("tournamentsList").innerHTML = latestTournamentDocs.map((t) => `
-        <div class="post-item"><div class="post-top"><div class="post-title">${escapeHTML(t.title)}</div><span class="t-chip">${escapeHTML(t.status)}</span></div><div style="font-size:.8rem;color:var(--muted);">المود: ${escapeHTML(t.mode)} | الجائزة: ${escapeHTML(t.prize)}</div>${t.notes?`<p>${escapeHTML(t.notes)}</p>`:""}${isAdmin?`<div class="grid-2" style="margin-top:8px;"><button class="btn btn-outline btn-sm" data-edit-tour="${t.id}">تعديل</button><button class="btn btn-danger btn-sm" data-delete-tour="${t.id}">حذف</button></div>`:""}</div>
-      `).join("") || `<p class="empty-msg">لا توجد بطولات حالياً.</p>`;
-    }, () => {});
-
-    document.addEventListener("click",async e=>{const b=e.target.closest("[data-delete-tour]");if(b&&isAdmin&&confirm("حذف البطولة؟")){try{await deleteDoc(doc(db,"tournaments",b.dataset.deleteTour));showToast("تم الحذف");}catch(err){showActionError(err,"تعذر الحذف");}}const ed=e.target.closest("[data-edit-tour]");if(ed&&isAdmin){const t=latestTournamentDocs.find(x=>x.id===ed.dataset.editTour);if(!t)return;$("tourTitleInput").value=t.title||"";$("tourModeInput").value=t.mode||"سولو";$("tourPrizeInput").value=t.prize||"";$("tourDateInput").value=t.startTime||"";$("tourStatusInput").value=t.status||"مفتوح";$("tourNotesInput").value=t.notes||"";$("createTournamentForm").dataset.editId=t.id;$("createTournamentForm").classList.remove("hidden");}});
-    // Bracket & Substitutes
-    $("addBracketMatchBtn").addEventListener("click", async () => {
-      if (!isAdmin) return;
-      const t1 = $("matchTeam1Input").value.trim(), t2 = $("matchTeam2Input").value.trim();
-      if (!t1 || !t2) return;
-      await addDoc(collection(db, "bracket_matches"), { team1: t1, team2: t2, groupName: $("matchGroupSelect").value, result: $("matchResultInput").value.trim(), createdAt: serverTimestamp() });
-      showToast("تمت إضافة المواجهة");
-    });
-    onSnapshot(query(collection(db, "bracket_matches"), orderBy("createdAt", "desc")), (s) => {
-      $("bracketMatchesList").innerHTML = s.docs.map((d) => {
-        const m = d.data();
-        return `<div class="mini-row"><span><span class="t-chip">${escapeHTML(m.groupName)}</span> ${escapeHTML(m.team1)} ⚔️ ${escapeHTML(m.team2)}</span><span style="color:var(--gold-bright);">${escapeHTML(m.result || "قيد الانتظار")}</span></div>`;
-      }).join("") || `<p class="empty-msg">لا توجد مواجهات.</p>`;
-    }, () => {});
-
-    $("addSubstituteBtn").addEventListener("click", async () => {
-      if (!requireGoogle()) return;
-      const name = $("subPlayerNameInput").value.trim(), uid = $("subPlayerUidInput").value.trim();
-      if (!name || !uid) return;
-      await addDoc(collection(db, "tournament_substitutes"), { name, uid, createdAt: serverTimestamp() });
-      $("subPlayerNameInput").value = ""; $("subPlayerUidInput").value = ""; showToast("تم التسجيل كبديل");
-    });
-    onSnapshot(query(collection(db, "tournament_substitutes"), orderBy("createdAt", "desc")), (s) => {
-      $("substitutesList").innerHTML = s.docs.slice(0, 12).map((d) => `<span class="badge-tag">${escapeHTML(d.data().name)} (${escapeHTML(d.data().uid)})</span>`).join("");
-    }, () => {});
-
-    // Roster 55
+    // Tournament bracket management is initialized with the bracket renderer below.\n\n    // Roster 55
     $("toggleRosterBtn").addEventListener("click", () => $("clanRosterContent").classList.toggle("hidden"));
     function renderRoster() {
       const occ = clanRosterSlots.filter((s) => s.name).length;
@@ -2394,13 +2361,140 @@ UID: ${uid}
     onSnapshot(query(collection(db,"competition_rules"),orderBy("createdAt","desc")),s=>{latestRuleDocs=s.docs.map(d=>({id:d.id,...d.data()}));$("competitionRulesList").innerHTML=latestRuleDocs.map(r=>`<div class="app-card"><div class="post-title">${escapeHTML(r.title)}</div><div class="t-chip">${escapeHTML(r.competition||"")}</div><ol style="margin:8px 22px;">${(r.items||[]).map(x=>`<li>${escapeHTML(x)}</li>`).join("")}</ol>${isAdmin?`<div class="grid-2"><button class="btn btn-outline btn-sm" data-edit-rule="${r.id}">تعديل</button><button class="btn btn-danger btn-sm" data-delete-rule="${r.id}">حذف</button></div>`:""}</div>`).join("");},()=>{});
     document.addEventListener("click",async e=>{const de=e.target.closest("[data-delete-rule]");if(de&&isAdmin&&confirm("حذف القاعدة؟")){await deleteDoc(doc(db,"competition_rules",de.dataset.deleteRule)).catch(err=>showActionError(err,"تعذر الحذف"));}const ed=e.target.closest("[data-edit-rule]");if(ed&&isAdmin){const r=latestRuleDocs.find(x=>x.id===ed.dataset.editRule);if(!r)return;const title=prompt("عنوان القاعدة",r.title||"");if(title===null)return;const comp=prompt("اسم البطولة / الفعالية",r.competition||"");if(comp===null)return;const items=prompt("العناصر، كل عنصر في سطر",(r.items||[]).join("\n"));if(items===null)return;try{await updateDoc(doc(db,"competition_rules",r.id),{title:cleanText(title,100),competition:cleanText(comp,100),items:items.split("\n").map(x=>cleanText(x,120)).filter(Boolean),updatedAt:serverTimestamp()});}catch(err){showActionError(err,"تعذر التعديل");}}});
 
-    // Editable 8/16/32 slot bracket projects; images are displayed in fixed 276x64 slots.
-    let bracketDraft=[], editingBracketProjectId=null;
-    $("buildBracketBtn").addEventListener("click",()=>{if(!isAdmin)return;const count=Number($("bracketSizeInput").value);bracketDraft=Array.from({length:count},(_,i)=>({name:"",imageUrl:"",side:i<count/2?"left":"right"}));$("bracketBuilderSlots").innerHTML=bracketDraft.map((x,i)=>`<div class="mini-row" style="display:flex;gap:8px;align-items:center;"><span style="color:${x.side==="left"?"#ef4444":"#3b82f6"};">${x.side==="left"?"يسار":"يمين"} ${i+1}</span><input data-slot-name="${i}" placeholder="اسم المشارك ${i+1}"/><input data-slot-file="${i}" type="file" accept="image/*" style="max-width:150px;"/></div>`).join("");});
-    $("saveBracketProjectBtn").addEventListener("click",async()=>{if(!isAdmin||!bracketDraft.length){showToast("أنشئ الخانات أولاً");return;}try{const slots=[];for(let i=0;i<bracketDraft.length;i++){const f=document.querySelector(`[data-slot-file="${i}"]`)?.files[0];slots.push({name:cleanText(document.querySelector(`[data-slot-name="${i}"]`)?.value,80),imageUrl:f?await uploadPortalImage(f,"bracket_slots"):(bracketDraft[i]?.imageUrl||""),side:i<bracketDraft.length/2?"left":"right"});}const projectData={title:cleanText($("bracketTitleInput").value,100)||"بطولة",projectType:$("bracketProjectTypeInput").value,size:bracketDraft.length,slots,updatedAt:serverTimestamp()};if(editingBracketProjectId){await updateDoc(doc(db,"bracket_projects",editingBracketProjectId),projectData);editingBracketProjectId=null;}else await addDoc(collection(db,"bracket_projects"),{...projectData,createdAt:serverTimestamp()});bracketDraft=[];$("bracketBuilderSlots").innerHTML="";showToast("تم حفظ الجدول");}catch(err){showActionError(err,"تعذر حفظ الجدول أو رفع الصور");}});
-    let latestBracketProjects=[];
-    onSnapshot(query(collection(db,"bracket_projects"),orderBy("createdAt","desc")),s=>{latestBracketProjects=s.docs.map(d=>({id:d.id,...d.data()}));$("bracketProjectsList").innerHTML=latestBracketProjects.map(p=>`<div class="app-card"><div class="post-title">${escapeHTML(p.projectType||"بطولة")}: ${escapeHTML(p.title)} (${p.size})</div><div style="display:grid;grid-template-columns:repeat(2,minmax(276px,1fr));gap:10px;margin-top:8px;direction:ltr;overflow-x:auto;"><div style="display:flex;flex-direction:column;gap:8px;"><strong style="color:#f87171;text-align:center;direction:rtl;">الجهة اليسرى</strong>${(p.slots||[]).filter(x=>x.side==="left").map((x)=>`<div style="height:64px;width:276px;min-width:276px;position:relative;background:rgba(239,68,68,.14);border:1px solid #ef4444;border-radius:8px;display:flex;align-items:center;overflow:hidden;direction:rtl;">${x.imageUrl?`<img src="${escapeHTML(x.imageUrl)}" alt="" style="position:absolute;inset:0;width:276px;height:64px;object-fit:cover;"/>`:""}<span style="position:relative;z-index:1;padding:4px 8px;background:rgba(0,0,0,.68);width:100%;">${escapeHTML(x.name||"مشارك")}</span></div>`).join("")}</div><div style="display:flex;flex-direction:column;gap:8px;"><strong style="color:#60a5fa;text-align:center;direction:rtl;">الجهة اليمنى</strong>${(p.slots||[]).filter(x=>x.side==="right").map((x)=>`<div style="height:64px;width:276px;min-width:276px;position:relative;background:rgba(59,130,246,.14);border:1px solid #3b82f6;border-radius:8px;display:flex;align-items:center;overflow:hidden;direction:rtl;">${x.imageUrl?`<img src="${escapeHTML(x.imageUrl)}" alt="" style="position:absolute;inset:0;width:276px;height:64px;object-fit:cover;"/>`:""}<span style="position:relative;z-index:1;padding:4px 8px;background:rgba(0,0,0,.68);width:100%;">${escapeHTML(x.name||"مشارك")}</span></div>`).join("")}</div></div>${isAdmin?`<div class="grid-2" style="margin-top:8px;"><button class="btn btn-outline btn-sm" data-edit-bracket="${p.id}">تعديل</button><button class="btn btn-danger btn-sm" data-delete-bracket="${p.id}">حذف الجدول</button></div>`:""}</div>`).join("");},()=>{});
-    document.addEventListener("click",async e=>{const d=e.target.closest("[data-delete-bracket]");if(d&&isAdmin&&confirm("حذف جدول البطولة؟")){await deleteDoc(doc(db,"bracket_projects",d.dataset.deleteBracket)).catch(err=>showActionError(err,"تعذر حذف الجدول"));}const ed=e.target.closest("[data-edit-bracket]");if(ed&&isAdmin){const project=latestBracketProjects.find(x=>x.id===ed.dataset.editBracket);if(!project)return;editingBracketProjectId=project.id;$("bracketTitleInput").value=project.title||"";$("bracketProjectTypeInput").value=project.projectType||"بطولة";$("bracketSizeInput").value=String(project.size||8);bracketDraft=project.slots||[];$("bracketBuilderSlots").innerHTML=bracketDraft.map((x,i)=>`<div class="mini-row" style="display:flex;gap:8px;align-items:center;"><span style="color:${x.side==="left"?"#ef4444":"#3b82f6"};">${x.side==="left"?"يسار":"يمين"} ${i+1}</span><input data-slot-name="${i}" value="${escapeHTML(x.name||"")}" placeholder="اسم المشارك ${i+1}"/><input data-slot-file="${i}" type="file" accept="image/*" style="max-width:150px;"/><span>${x.imageUrl?"صورة موجودة":""}</span></div>`).join("");$("adminBracketBuilder").scrollIntoView({behavior:"smooth"});}});
+    // GEDR FIRE tournament brackets: 16 entrants, knockout rounds and crowned center.
+    const bracketSlotDefs = [
+      ...Array.from({length:8},(_,i)=>({id:`L1-${i}`,label:`يسار • الدور الأول • ${i+1}`,side:"left",round:1,row:i+1})),
+      ...Array.from({length:4},(_,i)=>({id:`L2-${i}`,label:`يسار • الدور الثاني • ${i+1}`,side:"left",round:2,row:i*2+1})),
+      ...Array.from({length:2},(_,i)=>({id:`L3-${i}`,label:`يسار • نصف النهائي • ${i+1}`,side:"left",round:3,row:i===0?2:6})),
+      {id:"L4",label:"المتأهل للنهائي • يسار",side:"left",round:4,row:4},
+      {id:"CHAMPION",label:"الفائز بالمسابقة",side:"center",round:5,row:4},
+      {id:"R4",label:"المتأهل للنهائي • يمين",side:"right",round:4,row:4},
+      ...Array.from({length:2},(_,i)=>({id:`R3-${i}`,label:`يمين • نصف النهائي • ${i+1}`,side:"right",round:3,row:i===0?2:6})),
+      ...Array.from({length:4},(_,i)=>({id:`R2-${i}`,label:`يمين • الدور الثاني • ${i+1}`,side:"right",round:2,row:i*2+1})),
+      ...Array.from({length:8},(_,i)=>({id:`R1-${i}`,label:`يمين • الدور الأول • ${i+1}`,side:"right",round:1,row:i+1}))
+    ];
+    let bracketEditId=null, latestBracketProjects=[];
+    const bracketStatusOptions=["مفتوح","قريباً","انتهى التسجيل","انتهت المسابقة"];
+    function bracketImageMap(project){
+      if(project?.slotImages && typeof project.slotImages==="object") return project.slotImages;
+      const old=Array.isArray(project?.slots)?project.slots:[];
+      const mapped={};
+      old.forEach((slot,i)=>{const side=slot.side==="left"?"L":"R";mapped[`${side}1-${i%8}`]=slot.imageUrl||"";});
+      return mapped;
+    }
+    function renderBracketSlot(def,images,editable){
+      const url=images?.[def.id]||"";
+      const crown=def.id==="CHAMPION";
+      return `<div class="bracket-slot-wrap" style="grid-row:${def.row};">
+        ${crown?'<div class="bracket-crown" aria-label="المركز الأول">👑</div>':""}
+        <div class="bracket-slot ${crown?"bracket-champion":""}" title="${escapeHTML(def.label)}">
+          ${url?`<img src="${escapeHTML(url)}" alt="${escapeHTML(def.label)}" loading="lazy">`:`<span class="bracket-empty">${crown?"البطل":" "}</span>`}
+        </div>
+      </div>`;
+    }
+    function renderBracketProject(project){
+      const images=bracketImageMap(project);
+      const left1=bracketSlotDefs.filter(x=>x.side==="left"&&x.round===1);
+      const left2=bracketSlotDefs.filter(x=>x.side==="left"&&x.round===2);
+      const left3=bracketSlotDefs.filter(x=>x.side==="left"&&x.round===3);
+      const right1=bracketSlotDefs.filter(x=>x.side==="right"&&x.round===1);
+      const right2=bracketSlotDefs.filter(x=>x.side==="right"&&x.round===2);
+      const right3=bracketSlotDefs.filter(x=>x.side==="right"&&x.round===3);
+      const col=(defs,cls)=>`<div class="bracket-column ${cls}">${defs.map(d=>renderBracketSlot(d,images,false)).join("")}</div>`;
+      return `<article class="app-card bracket-project" data-project="${project.id}">
+        <div class="bracket-project-head"><div><h3>${escapeHTML(project.title||"مسابقة GEDR")}</h3><span class="bracket-status">${escapeHTML(project.status||"قريباً")}</span></div>
+        ${isAdmin?`<div class="bracket-admin-actions"><button class="btn btn-outline btn-sm" data-edit-bracket="${project.id}">تعديل المسابقة</button><button class="btn btn-danger btn-sm" data-delete-bracket="${project.id}">حذف</button></div>`:""}
+        </div>
+        <div class="bracket-scroll"><div class="bracket-board" dir="ltr">
+          ${col(left1,"round-one")}${col(left2,"round-two")}
+          <div class="bracket-column round-three">${left3.map(d=>renderBracketSlot(d,images,false)).join("")}</div>
+          <div class="bracket-column round-four">${renderBracketSlot(bracketSlotDefs.find(x=>x.id==="L4"),images,false)}</div>
+          <div class="bracket-column round-center">${renderBracketSlot(bracketSlotDefs.find(x=>x.id==="CHAMPION"),images,false)}</div>
+          <div class="bracket-column round-four">${renderBracketSlot(bracketSlotDefs.find(x=>x.id==="R4"),images,false)}</div>
+          <div class="bracket-column round-three">${right3.map(d=>renderBracketSlot(d,images,false)).join("")}</div>
+          ${col(right2,"round-two")}${col(right1,"round-one")}
+        </div></div>
+      </article>`;
+    }
+    function renderBracketProjects(){
+      $("tournamentsCountBadge").textContent=`${latestBracketProjects.length} مسابقة`;
+      $("bracketProjectsList").innerHTML=latestBracketProjects.map(renderBracketProject).join("")||'<div class="app-card"><p class="empty-msg">لا توجد مسابقات منشورة حالياً.</p></div>';
+    }
+    function renderBracketEditor(images={}){
+      $("bracketEditorSlots").innerHTML=bracketSlotDefs.map(def=>`
+        <div class="bracket-edit-row">
+          <label>${escapeHTML(def.label)}${images[def.id]?' <span class="bracket-has-image">• صورة مرفوعة</span>':""}</label>
+          <input type="file" accept="image/*" data-bracket-file="${def.id}">
+          <label class="bracket-clear-label"><input type="checkbox" data-bracket-clear="${def.id}"> حذف الصورة الحالية</label>
+        </div>`).join("");
+    }
+    function resetBracketEditor(){
+      bracketEditId=null;
+      $("createTournamentForm").reset();
+      $("createTournamentForm").dataset.editId="";
+      $("createTournamentForm").classList.add("hidden");
+      $("publishBracketBtn").textContent="نشر المسابقة";
+      $("toggleCreateTournamentBtn").textContent="+ إنشاء مسابقة";
+      $("bracketEditorSlots").innerHTML="";
+    }
+    $("toggleCreateTournamentBtn").addEventListener("click",()=>{
+      if(!isAdmin)return;
+      if(!$("createTournamentForm").classList.contains("hidden")){
+        resetBracketEditor();
+        $("toggleCreateTournamentBtn").textContent="+ إنشاء مسابقة";
+        return;
+      }
+      resetBracketEditor();
+      $("createTournamentForm").classList.remove("hidden");
+      renderBracketEditor();
+      $("toggleCreateTournamentBtn").textContent="إخفاء النموذج";
+    });
+    $("cancelBracketEditBtn").addEventListener("click",resetBracketEditor);
+    $("createTournamentForm").addEventListener("submit",async e=>{
+      e.preventDefault(); if(!isAdmin)return;
+      const title=$("tourTitleInput").value.trim();
+      if(!title){showToast("اكتب عنوان المسابقة");return;}
+      const current=latestBracketProjects.find(p=>p.id===bracketEditId);
+      const slotImages={...(current?.slotImages||bracketImageMap(current)||{})};
+      const submit=$("publishBracketBtn");
+      submit.disabled=true; submit.textContent="جارٍ حفظ المسابقة...";
+      try{
+        for(const def of bracketSlotDefs){
+          const file=document.querySelector(`[data-bracket-file="${def.id}"]`)?.files?.[0];
+          const clear=document.querySelector(`[data-bracket-clear="${def.id}"]`)?.checked;
+          if(clear) slotImages[def.id]="";
+          if(file) slotImages[def.id]=await uploadPortalImage(file,"tournament_brackets");
+        }
+        const data={title,status:$("tourStatusInput").value,slotImages,updatedAt:serverTimestamp()};
+        if(bracketEditId) await updateDoc(doc(db,"bracket_projects",bracketEditId),data);
+        else await addDoc(collection(db,"bracket_projects"),{...data,createdAt:serverTimestamp()});
+        resetBracketEditor(); showToast(bracketEditId?"تم تحديث المسابقة":"تم نشر المسابقة");
+      }catch(err){showActionError(err,"تعذر حفظ المسابقة أو رفع الصور");}
+      finally{submit.disabled=false;submit.textContent=bracketEditId?"حفظ التعديلات":"نشر المسابقة";}
+    });
+    onSnapshot(query(collection(db,"bracket_projects"),orderBy("createdAt","desc")),snap=>{
+      latestBracketProjects=snap.docs.map(d=>({id:d.id,...d.data()}));
+      renderBracketProjects();
+    },err=>{console.error(err);$("bracketProjectsList").innerHTML='<p class="empty-msg">تعذر تحميل جداول البطولات.</p>';});
+    document.addEventListener("click",async e=>{
+      const del=e.target.closest("[data-delete-bracket]");
+      if(del&&isAdmin&&confirm("هل تريد حذف هذه المسابقة وجدولها؟")){
+        try{await deleteDoc(doc(db,"bracket_projects",del.dataset.deleteBracket));showToast("تم حذف المسابقة");}
+        catch(err){showActionError(err,"تعذر حذف المسابقة");}
+      }
+      const edit=e.target.closest("[data-edit-bracket]");
+      if(edit&&isAdmin){
+        const p=latestBracketProjects.find(x=>x.id===edit.dataset.editBracket); if(!p)return;
+        bracketEditId=p.id;
+        $("tourTitleInput").value=p.title||"";
+        $("tourStatusInput").value=bracketStatusOptions.includes(p.status)?p.status:"قريباً";
+        $("publishBracketBtn").textContent="حفظ التعديلات";
+        $("toggleCreateTournamentBtn").textContent="إخفاء النموذج";
+        renderBracketEditor(bracketImageMap(p));
+        $("createTournamentForm").classList.remove("hidden");
+        $("createTournamentForm").scrollIntoView({behavior:"smooth",block:"start"});
+      }
+    });
 
     // Quick UID
     $("saveQuickUidBtn").addEventListener("click", () => {
