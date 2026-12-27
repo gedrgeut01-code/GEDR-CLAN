@@ -1,0 +1,33 @@
+إضافة قواعد Firestore لمركز إشعارات GEDR FIRE
+
+أضف هذا المقطع داخل service cloud.firestore.rules، قبل قاعدة الرفض العامة (catch-all)، ولا تستبدل قواعدك الحالية به.
+
+match /site_notifications/{notificationId} {
+  // جميع زوار وأعضاء الموقع يمكنهم قراءة الإشعارات المنشورة.
+  allow read: if true;
+
+  // الإنشاء والحذف محصوران في حساب الإدارة المحدد.
+  allow create: if request.auth != null
+    && request.auth.token.email != null
+    && request.auth.token.email.lower() == "gedrgeut01@gmail.com"
+    && request.resource.data.keys().hasOnly(['title', 'body', 'createdAt', 'createdBy'])
+    && request.resource.data.title is string
+    && request.resource.data.title.size() > 0
+    && request.resource.data.title.size() <= 100
+    && request.resource.data.body is string
+    && request.resource.data.body.size() > 0
+    && request.resource.data.body.size() <= 3000
+    && request.resource.data.createdBy == request.auth.uid;
+
+  allow delete: if request.auth != null
+    && request.auth.token.email != null
+    && request.auth.token.email.lower() == "gedrgeut01@gmail.com";
+
+  allow update: if false;
+}
+
+مهم:
+1) إذا كانت قواعدك تستخدم دالة isAdmin() موثوقة، يمكنك استبدال شرط البريد بتلك الدالة.
+2) ضع هذا المقطع قبل أي match عام يمنع الوصول.
+3) قواعد Firestore المتداخلة تُجمع بصلاحيات OR؛ راجع أي قواعد أخرى قد تسمح بالكتابة على المسار نفسه.
+4) اختبر القواعد في Firebase Emulator قبل النشر.
