@@ -1591,6 +1591,34 @@
       const r = storageRef(cloudStorage, `${folder}/${safeName}`);
       await uploadBytes(r, file); return await getDownloadURL(r);
     }
+
+    // Tournament images are compressed in the browser and stored in Firestore,
+    // so this feature does not depend on Firebase Storage or a billing plan.
+    async function compressTournamentImage(file) {
+      if (!file || !file.type.startsWith("image/")) throw new Error("اختر ملف صورة صالحاً");
+      if (file.size > 12 * 1024 * 1024) throw new Error("حجم الصورة الأصلية يجب ألا يتجاوز 12 ميغابايت");
+      const source = await new Promise((resolve, reject) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("تعذر قراءة الصورة")); };
+        img.src = url;
+      });
+      const maxW = 720, maxH = 220;
+      const scale = Math.min(1, maxW / source.naturalWidth, maxH / source.naturalHeight);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(source.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(source.naturalHeight * scale));
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+      let quality = 0.72, dataUrl = canvas.toDataURL("image/jpeg", quality);
+      while (dataUrl.length > 850000 && quality > 0.38) {
+        quality -= 0.08;
+        dataUrl = canvas.toDataURL("image/jpeg", quality);
+      }
+      if (dataUrl.length > 950000) throw new Error("الصورة كبيرة جداً بعد الضغط؛ اختر صورة أصغر");
+      return dataUrl;
+    }
     const displayDate = (v) => { const d = v?.toDate ? v.toDate() : (typeof v === "number" ? new Date(v) : (v ? new Date(v) : null)); return d && !Number.isNaN(d.getTime()) ? d.toLocaleString("ar-DZ") : "غير محدد"; };
 
     let splashDone = false;
@@ -2374,7 +2402,7 @@ UID: ${uid}
       ...Array.from({length:4},(_,i)=>({id:`R2-${i}`,label:`يمين • الدور الثاني • ${i+1}`,side:"right",round:2,row:i*2+1})),
       ...Array.from({length:8},(_,i)=>({id:`R1-${i}`,label:`يمين • الدور الأول • ${i+1}`,side:"right",round:1,row:i+1}))
     ];
-    let bracketEditId=null, latestBracketProjects=[];
+    let bracketEditId=null, latestBracketProjects=[], bracketImagesByProject={};
     const bracketStatusOptions=["مفتوح","قريباً","انتهى التسجيل","انتهت المسابقة"];
     function bracketImageMap(project){
       if(project?.slotImages && typeof project.slotImages==="object") return project.slotImages;
@@ -2394,7 +2422,7 @@ UID: ${uid}
       </div>`;
     }
     function renderBracketProject(project){
-      const images=bracketImageMap(project);
+      const images={...bracketImageMap(project),...(bracketImagesByProject[project.id]||{})};
       const left1=bracketSlotDefs.filter(x=>x.side==="left"&&x.round===1);
       const left2=bracketSlotDefs.filter(x=>x.side==="left"&&x.round===2);
       const left3=bracketSlotDefs.filter(x=>x.side==="left"&&x.round===3);
@@ -2455,32 +2483,64 @@ UID: ${uid}
       e.preventDefault(); if(!isAdmin)return;
       const title=$("tourTitleInput").value.trim();
       if(!title){showToast("اكتب عنوان المسابقة");return;}
-      const current=latestBracketProjects.find(p=>p.id===bracketEditId);
-      const slotImages={...(current?.slotImages||bracketImageMap(current)||{})};
       const submit=$("publishBracketBtn");
+      const editingId=bracketEditId;
       submit.disabled=true; submit.textContent="جارٍ حفظ المسابقة...";
       try{
+        let projectId=editingId;
+        const data={title,status:$("tourStatusInput").value,updatedAt:serverTimestamp()};
+        if(projectId) await updateDoc(doc(db,"bracket_projects",projectId),data);
+        else {
+          const created=await addDoc(collection(db,"bracket_projects"),{...data,createdAt:serverTimestamp()});
+          projectId=created.id;
+        }
+        const imageCache={...(bracketImagesByProject[projectId]||{})};
         for(const def of bracketSlotDefs){
           const file=document.querySelector(`[data-bracket-file="${def.id}"]`)?.files?.[0];
           const clear=document.querySelector(`[data-bracket-clear="${def.id}"]`)?.checked;
-          if(clear) slotImages[def.id]="";
-          if(file) slotImages[def.id]=await uploadPortalImage(file,"tournament_brackets");
+          const imageRef=doc(db,"bracket_projects",projectId,"images",def.id);
+          if(clear){
+            await deleteDoc(imageRef);
+            delete imageCache[def.id];
+          } else if(file){
+            const dataUrl=await compressTournamentImage(file);
+            await setDoc(imageRef,{dataUrl,updatedAt:serverTimestamp()});
+            imageCache[def.id]=dataUrl;
+          }
         }
-        const data={title,status:$("tourStatusInput").value,slotImages,updatedAt:serverTimestamp()};
-        if(bracketEditId) await updateDoc(doc(db,"bracket_projects",bracketEditId),data);
-        else await addDoc(collection(db,"bracket_projects"),{...data,createdAt:serverTimestamp()});
-        resetBracketEditor(); showToast(bracketEditId?"تم تحديث المسابقة":"تم نشر المسابقة");
-      }catch(err){showActionError(err,"تعذر حفظ المسابقة أو رفع الصور");}
+        bracketImagesByProject[projectId]=imageCache;
+        resetBracketEditor();
+        showToast(editingId?"تم تحديث المسابقة":"تم نشر المسابقة");
+        renderBracketProjects();
+      }catch(err){console.error(err);showActionError(err,"تعذر حفظ المسابقة أو الصور");}
       finally{submit.disabled=false;submit.textContent=bracketEditId?"حفظ التعديلات":"نشر المسابقة";}
     });
-    onSnapshot(query(collection(db,"bracket_projects"),orderBy("createdAt","desc")),snap=>{
+    onSnapshot(query(collection(db,"bracket_projects"),orderBy("createdAt","desc")),async snap=>{
       latestBracketProjects=snap.docs.map(d=>({id:d.id,...d.data()}));
-      renderBracketProjects();
+      try{
+        const loaded=await Promise.all(latestBracketProjects.map(async project=>{
+          const imageSnap=await getDocs(collection(db,"bracket_projects",project.id,"images"));
+          const images={};
+          imageSnap.forEach(imageDoc=>{const value=imageDoc.data()?.dataUrl;if(value)images[imageDoc.id]=value;});
+          return [project.id,images];
+        }));
+        bracketImagesByProject=Object.fromEntries(loaded);
+        renderBracketProjects();
+      }catch(imageErr){
+        console.error(imageErr);
+        renderBracketProjects();
+      }
     },err=>{console.error(err);$("bracketProjectsList").innerHTML='<p class="empty-msg">تعذر تحميل جداول البطولات.</p>';});
     document.addEventListener("click",async e=>{
       const del=e.target.closest("[data-delete-bracket]");
       if(del&&isAdmin&&confirm("هل تريد حذف هذه المسابقة وجدولها؟")){
-        try{await deleteDoc(doc(db,"bracket_projects",del.dataset.deleteBracket));showToast("تم حذف المسابقة");}
+        try{
+          const imageSnap=await getDocs(collection(db,"bracket_projects",del.dataset.deleteBracket,"images"));
+          await Promise.all(imageSnap.docs.map(imageDoc=>deleteDoc(imageDoc.ref)));
+          await deleteDoc(doc(db,"bracket_projects",del.dataset.deleteBracket));
+          delete bracketImagesByProject[del.dataset.deleteBracket];
+          showToast("تم حذف المسابقة");
+        }
         catch(err){showActionError(err,"تعذر حذف المسابقة");}
       }
       const edit=e.target.closest("[data-edit-bracket]");
@@ -2491,7 +2551,7 @@ UID: ${uid}
         $("tourStatusInput").value=bracketStatusOptions.includes(p.status)?p.status:"قريباً";
         $("publishBracketBtn").textContent="حفظ التعديلات";
         $("toggleCreateTournamentBtn").textContent="إخفاء النموذج";
-        renderBracketEditor(bracketImageMap(p));
+        renderBracketEditor({...bracketImageMap(p),...(bracketImagesByProject[p.id]||{})});
         $("createTournamentForm").classList.remove("hidden");
         $("createTournamentForm").scrollIntoView({behavior:"smooth",block:"start"});
       }
